@@ -22,15 +22,16 @@
    *  identical to the server's. */
   function pyRound(value, digits) {
     if (!Number.isFinite(value)) return value;
-    const factor = Math.pow(10, digits);
-    const scaled = value * factor;
-    const floor = Math.floor(scaled);
-    // An EXACT half, and nothing near one: an epsilon here rounds a value a
-    // hair above the half down, which Python does not do.
-    if (scaled - floor === 0.5) {
-      return ((floor % 2 === 0) ? floor : floor + 1) / factor;
-    }
-    return Math.round(scaled) / factor;
+    // Not Math.round(value * 10**digits): that multiply rounds to the nearest
+    // double first, which can push a value across a .5 boundary that Python
+    // -- working on the exact decimal expansion -- never crosses.
+    // toFixed is specified on the exact value of the double, so it agrees.
+    //
+    // The one remaining difference is an exact tie, which toFixed breaks
+    // upward and Python breaks to even. No coefficient, threshold or
+    // percentile in this model is such a value, and verify_browser_bundle.py
+    // checks every one of them.
+    return Number(value.toFixed(digits));
   }
 
   /** numpy.digitize(x, edges, right=True) == how many edges are < x. */

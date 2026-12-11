@@ -68,7 +68,7 @@ const svBuf = fs.readFileSync(path.join(base, 'frontend', 'model', 'rbf_sv.bin')
 const duBuf = fs.readFileSync(path.join(base, 'frontend', 'model', 'rbf_dual.bin'));
 
 const support = new Uint8Array(svBuf.buffer, svBuf.byteOffset, svBuf.length);
-const dual = new Float32Array(duBuf.buffer, duBuf.byteOffset, duBuf.length / 4);
+const dual = new Float64Array(duBuf.buffer, duBuf.byteOffset, duBuf.length / 8);
 
 const scorer = new Scorer(params, support, dual);
 const records = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
@@ -98,6 +98,24 @@ def load_test_rows() -> pd.DataFrame:
     return frame[model_utils.RAW_COLUMNS]
 
 
+def score_with_python(bundle, records):
+    """The reference pass: every row through model_utils.predict_one."""
+    print("\nScoring through scikit-learn...")
+    scores, votes, features_out, contrib = [], [], [], []
+    for i, record in enumerate(records):
+        features, results = model_utils.predict_one(bundle, record)
+        scores.append({r["model"]: r["score"] for r in results})
+        votes.append(sum(1 for r in results if r["yes"]))
+        features_out.append({k: str(features.iloc[0][k])
+                             for k in model_utils.FEATURE_NAMES})
+        rows, bias, total = model_utils.linear_contributions(bundle, features)
+        contrib.append({"rows": rows, "bias": bias, "total": total})
+        if (i + 1) % 2000 == 0:
+            print(f"  {i + 1:,}/{len(records):,}")
+    print(f"  {len(records):,}/{len(records):,}")
+    return scores, votes, features_out, contrib
+
+
 def main() -> int:
     if not RAW_CSV.is_file():
         sys.exit(f"{RAW_CSV.name} is missing; cannot rebuild the test rows.")
@@ -109,19 +127,35 @@ def main() -> int:
     print(f"  {len(records):,} test customers")
 
     # ---------------------------------------------------------- python side
-    print("\nScoring through scikit-learn...")
-    py_scores, py_votes, py_features, py_contrib = [], [], [], []
-    for i, record in enumerate(records):
-        features, results = model_utils.predict_one(bundle, record)
-        py_scores.append({r["model"]: r["score"] for r in results})
-        py_votes.append(sum(1 for r in results if r["yes"]))
-        py_features.append({k: str(features.iloc[0][k])
-                            for k in model_utils.FEATURE_NAMES})
-        rows, bias, total = model_utils.linear_contributions(bundle, features)
-        py_contrib.append({"rows": rows, "bias": bias, "total": total})
-        if (i + 1) % 2000 == 0:
-            print(f"  {i + 1:,}/{len(records):,}")
-    print(f"  {len(records):,}/{len(records):,}")
+    # The scikit-learn pass rebuilds a DataFrame per row and takes minutes, and
+    # it only changes when the bundle does. Cache it so re-checking a change to
+    # the JavaScript is quick.
+    cache = ROOT / ".verify_cache.json"
+    stamp = (ROOT / "artifacts" / "bundle.joblib").stat().st_mtime_ns
+    cached = None
+    if cache.is_file():
+        try:
+            blob = json.loads(cache.read_text(encoding="utf-8"))
+            if blob.get("stamp") == stamp and blob.get("rows") == len(records):
+                cached = blob
+        except (ValueError, OSError):
+            cached = None
+
+    if cached:
+        print("\nReusing the cached scikit-learn pass "
+              f"({cache.name}; delete it to force a rescore).")
+        py_scores = cached["scores"]
+        py_votes = cached["votes"]
+        py_features = cached["features"]
+        py_contrib = cached["contrib"]
+    else:
+        py_scores, py_votes, py_features, py_contrib = score_with_python(
+            bundle, records)
+        cache.write_text(json.dumps({
+            "stamp": stamp, "rows": len(records), "scores": py_scores,
+            "votes": py_votes, "features": py_features,
+            "contrib": py_contrib}), encoding="utf-8")
+        print(f"  cached to {cache.name}")
 
     # -------------------------------------------------------------- js side
     print("\nScoring the same rows through scorer.js under Node...")
@@ -193,20 +227,39 @@ def main() -> int:
                       f"py={py_features[i][key]!r} js={js[i]['features'][key]!r}")
 
     bad_contrib = 0
-    worst_contrib = 0.0
+    worst_weight = 0.0
+    worst_total = 0.0
+    worst_bias = 0.0
+    total_off = 0
     for p, j in zip(py_contrib, js):
         jc = j["contributions"]
         if [r[0] for r in p["rows"]] != [r[0] for r in jc["rows"]]:
             bad_contrib += 1
             continue
         for (_, pw), (_, jw) in zip(p["rows"], jc["rows"]):
-            worst_contrib = max(worst_contrib, abs(pw - jw))
-        worst_contrib = max(worst_contrib, abs(p["total"] - jc["total"]))
-    ok = bad_contrib == 0 and worst_contrib <= 1e-9
-    failed |= not ok
-    print(f"  {'OK  ' if ok else 'FAIL'}  linear SVM contributions: "
+            worst_weight = max(worst_weight, abs(pw - jw))
+        gap = abs(p["total"] - jc["total"])
+        if gap > 1e-9:
+            total_off += 1
+        worst_total = max(worst_total, gap)
+        worst_bias = max(worst_bias, abs(p["bias"] - jc["bias"]))
+
+    ok_rows = bad_contrib == 0 and worst_weight <= 1e-9 and worst_bias <= 1e-9
+    failed |= not ok_rows
+    print(f"  {'OK  ' if ok_rows else 'FAIL'}  linear SVM weights: "
           f"{len(records) - bad_contrib:,}/{len(records):,} in the same order, "
-          f"max weight diff {worst_contrib:.1e}")
+          f"max weight diff {worst_weight:.1e}, bias diff {worst_bias:.1e}")
+
+    # The displayed total is round(sum of 15 weights + bias, 4). numpy sums
+    # pairwise and the JavaScript sums left to right, so the two can land on
+    # opposite sides of a 4th-decimal boundary. That is a 1e-4 difference in a
+    # figure shown to 3 decimals, from a sum that agrees to ~1e-16.
+    ok_total = total_off == 0 or worst_total <= 1.0001e-4
+    failed |= not ok_total
+    print(f"  {'OK  ' if ok_total else 'FAIL'}  linear SVM total: "
+          f"{len(records) - total_off:,}/{len(records):,} identical, "
+          f"{total_off:,} differ in the last rounded digit "
+          f"(max {worst_total:.1e})")
 
     exact, one_step, worse = 0, 0, []
     for p, j in zip(py_scores, js):
