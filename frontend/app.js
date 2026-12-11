@@ -207,6 +207,7 @@ function initRipples() {
 
 /* ------------------------------------------------- 5. options / the form */
 const state = {
+  scorer: null,
   options: null,
   step: 1,
   results: null,
@@ -238,10 +239,35 @@ const DEFAULTS = {
   contact: "cellular", month: "may", poutcome: "unknown",
 };
 
+/** Slider bounds. Age and balance are widened past the training range so the
+ *  form does not silently clip an unusual customer; the models only ever see
+ *  the binned value. Kept in step with SLIDERS in server.py. */
+const SLIDERS = {
+  age:      { min: 18, max: 95, step: 1, default: 41 },
+  balance:  { min: -2000, max: 20000, step: 50, default: 1500 },
+  day:      { min: 1, max: 31, step: 1, default: 15 },
+  campaign: { min: 1, max: 30, step: 1, default: 1 },
+  pdays:    { min: -1, max: 900, step: 1, default: -1 },
+  previous: { min: 0, max: 25, step: 1, default: 0 },
+};
+
+/**
+ * Everything the form needs, from the scorer's own parameter bundle.
+ * The page scores in the browser, so there is no server call here: it works
+ * the same opened from a file, from a static host, or from server.py.
+ */
 async function loadOptions() {
-  const response = await fetch("api/options");
-  if (!response.ok) throw new Error("options " + response.status);
-  return response.json();
+  if (!state.scorer) state.scorer = await Scorer.load("model/");
+  // handy from the console, and used by the test harness
+  window.__appScorer = state.scorer;
+  const p = state.scorer.params;
+  return {
+    choices: p.choices,
+    sliders: SLIDERS,
+    base_rate: p.base_rate,
+    dataset_rows: p.dataset_rows,
+    test_rows: p.test_rows,
+  };
 }
 
 function buildForm(options) {
@@ -503,36 +529,33 @@ async function predict() {
   setBanner(null);
 
   try {
-    const response = await fetch("api/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm()),
-    });
-
+    if (!state.scorer) state.scorer = await Scorer.load("model/");
     if (token !== inFlight) return;              // a newer request won
 
-    if (response.status === 422) {
-      const body = await response.json().catch(() => ({}));
-      const detail = body.detail;
-      const message = typeof detail === "string"
-        ? detail
-        : Array.isArray(detail) && detail.length
-          ? (detail[0].msg || "That combination of answers is not valid.")
-          : "That combination of answers is not valid.";
+    const record = readForm();
+
+    // The scorer applies the same rule the Python server enforced, so a
+    // contradictory record is refused here rather than scored on a
+    // combination the models never saw.
+    const message = state.scorer.validate(record);
+    if (message) {
       showFieldError("pdays", message);
       showResultState("empty");
       $("#pdays").focus();
       return;
     }
-    if (!response.ok) throw new Error("predict " + response.status);
 
-    renderResult(await response.json());
+    // Let the skeleton paint before the RBF sum blocks the thread.
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    if (token !== inFlight) return;
+
+    renderResult(state.scorer.predict(record));
     showResultState("ready");
   } catch (error) {
     if (token !== inFlight) return;
     console.error(error);
     showResultState("empty");
-    setBanner("Could not reach the prediction server. Check that it is running, then retry.");
+    setBanner("Could not load the models. Check your connection, then retry.");
   } finally {
     if (token === inFlight) submit.disabled = Boolean(historyProblem());
   }
@@ -739,7 +762,7 @@ const METRIC_KEYS = [
 
 async function loadResults() {
   try {
-    const response = await fetch("api/results");
+    const response = await fetch("model/results.json");
     if (!response.ok) throw new Error("results " + response.status);
     const data = await response.json();
     if (!data.scenarios || !data.scenarios.A) throw new Error("results shape");
@@ -1056,9 +1079,9 @@ async function startup() {
     buildForm(state.options);
     validateHistory();
   } catch (error) {
-    console.error("Could not load the form options:", error);
-    setBanner("Could not load the form options from the server. " +
-              "Check that it is running, then retry.");
+    console.error("Could not load the models:", error);
+    setBanner("Could not load the models (about 520 KB). "
+              + "Check your connection, then retry.");
   }
 
   state.results = await loadResults();

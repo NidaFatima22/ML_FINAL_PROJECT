@@ -57,15 +57,27 @@ Tested with Python 3.12, NumPy 2.5, pandas 3.0, scikit-learn 1.9 and Matplotlib 
 
 ## The web app
 
-A single-page front end backed by FastAPI. It loads the fitted models from
-`artifacts/bundle.joblib` and calls the same scoring code the report used, so
-the numbers on the page match the numbers in the report.
+A single-page front end that scores in the browser, with an optional FastAPI
+back end for anyone who wants the same predictions over HTTP. Both paths use
+the models fitted by this project, and both are checked against the recorded
+test predictions, so the numbers on the page match the numbers in the report.
+
+Live: <https://huggingface.co/spaces/Nidaa22/term-deposit-predictor>
 
 ### Run it locally
 
+The page scores in the browser, so any static server will do:
+
+```bash
+python -m http.server 7890 --directory frontend
+```
+
+To exercise the Python API as well (`/api/predict` and friends):
+
 ```bash
 pip install -r requirements.txt
-python build_bundle.py          # once, to create artifacts/bundle.joblib
+python build_bundle.py            # once, to create artifacts/bundle.joblib
+python export_browser_bundle.py   # once, to create frontend/model/
 uvicorn server:app --port 7860
 ```
 
@@ -79,6 +91,12 @@ Then open <http://127.0.0.1:7860>.
 | `model_utils.py` | `predict_one` and `linear_contributions` — the scoring code |
 | `build_bundle.py` | Packs `app/artifacts/` into `artifacts/bundle.joblib` |
 | `frontend/` | `index.html`, `styles.css`, `app.js`, `assets/` — no build step |
+| `frontend/scorer.js` | The five models ported to JavaScript |
+| `frontend/model/` | The exported parameters the browser scores with |
+| `export_browser_bundle.py` | Writes `frontend/model/` from the bundle |
+| `verify_browser_bundle.py` | Checks the JS port against scikit-learn |
+| `deploy_static_space.py` | Deploys to a free Static Space |
+| `deploy_space.py` | Deploys to a Docker Space (needs PRO) |
 | `Dockerfile` | Hugging Face Docker Space image |
 | `app/app.py` | The original Gradio app, kept as a working fallback |
 
@@ -95,27 +113,53 @@ Then open <http://127.0.0.1:7860>.
 answers contradict each other — `previous = 0` requires `pdays = -1`, and
 `previous > 0` requires `pdays >= 0`.
 
-### Deploying to a Hugging Face Docker Space
+### Deploying
 
-1. Create a Space at <https://huggingface.co/new-space> with **Docker** as the
-   SDK and the **blank** template.
-2. Push this folder to it:
+Hugging Face charges for Docker and Gradio Spaces on `cpu-basic`; **Static
+Spaces are free**. The models are small enough to score in the browser, so the
+default deployment ships the front end as static files with no server at all.
 
-   ```bash
-   git remote add space https://huggingface.co/spaces/<user>/<space-name>
-   git push space main
-   ```
+```bash
+python export_browser_bundle.py     # write frontend/model/ (~520 KB)
+python verify_browser_bundle.py     # prove the JS matches scikit-learn
+python deploy_static_space.py --repo <user>/term-deposit-predictor
+```
 
-3. The Space builds from the `Dockerfile` and serves on port 7860. The YAML
-   header at the top of this file is the Space card; `sdk: docker` and
-   `app_port: 7860` are what make it work.
+`export_browser_bundle.py` unpacks each model into something JavaScript can
+evaluate:
 
-`artifacts/bundle.joblib` must be committed — the Space does not run
-`build_bundle.py`.
+| Model | How it ships |
+|---|---|
+| ID3 | the tree as JSON, walked directly |
+| Naive Bayes | log-probability tables, one sum per feature |
+| Decision tree | 135 nodes over one-hot columns |
+| Linear SVM | 100 coefficients — the 17,988 support vectors are not needed |
+| RBF SVM | 17,796 support vectors, each a one-hot row with exactly 15 active columns, stored as byte indices (260 KB, not 6.8 MB) |
+
+Because both the input and every support vector are one-hot rows of the same
+width, `||x - sv||²` collapses to `30 - 2 * overlap`, so the RBF kernel takes
+only 16 distinct values and the whole sum is a table lookup per support vector.
+
+`verify_browser_bundle.py` re-scores all 9,039 held-out test customers through
+both scikit-learn and `frontend/scorer.js` under Node and compares them. Do not
+deploy a bundle that fails it.
+
+#### Docker Space instead (needs a PRO account)
+
+`deploy_space.py` uploads the FastAPI app to a Docker Space, keeping Python on
+the server:
+
+```bash
+python deploy_space.py --repo <user>/<space-name>
+```
+
+The YAML header at the top of this file is the card for that route
+(`sdk: docker`, `app_port: 7860`); `deploy_static_space.py` writes its own
+`sdk: static` card and does not touch this file.
 
 > **Version pin.** `requirements.txt` pins `scikit-learn==1.10.0` because that
 > is the version that fitted the pickled estimators in the bundle. Changing it
-> risks the models failing to unpickle on the Space.
+> risks the models failing to unpickle.
 
 ### Note on the second app
 
