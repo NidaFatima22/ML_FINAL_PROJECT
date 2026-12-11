@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term Deposit Subscription Predictor — ML Section 7A</title>
+<meta name="description" content="Five machine-learning models compared on the UCI Bank Marketing data. Final project for Introduction to Machine Learning, Section 7A, The University of Lahore.">
+<meta name="color-scheme" content="light dark">
+
+<!-- Pick the theme before the first paint, so there is no flash of the wrong one. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("tdp-theme");
+      var dark = saved ? saved === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    } catch (e) { /* private mode: fall back to the light default */ }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+
+<body>
+<a class="skip" href="#predict">Skip to the predictor</a>
+
+<!-- ============================================================ navbar -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l5-5 4 3 6-7"/><path d="M15 8h4v4"/>
+        </svg>
+      </span>
+      <span class="logo-text">
+        <b>Term Deposit Predictor</b>
+        <span>ML Section 7A &middot; University of Lahore</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#predict">Predict</a>
+      <a href="#insights">Insights</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <button class="theme-toggle" id="theme-toggle" type="button"
+            aria-label="Switch to dark theme" title="Switch theme">
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>
+      </svg>
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================================================= hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="shapes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <div class="badge-row">
+          <span class="badge"><span class="dot"></span>UCI Bank Marketing</span>
+          <span class="badge"><span class="dot" style="background:var(--purple)"></span>Five models</span>
+          <span class="badge"><span class="dot" style="background:var(--orange)"></span>Educational demo</span>
+        </div>
+
+        <h1 id="hero-title">Will this customer <em>say yes</em> to a term deposit?</h1>
+
+        <p class="hero-lead">
+          Fill in fifteen things a bank already knows before it dials, and five
+          models &mdash; each trained from scratch or from the ground up in
+          scikit-learn &mdash; vote on the answer. No call duration is used, so
+          the prediction is one you could actually make <strong>before</strong>
+          picking up the phone.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#predict">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h13"/><path d="M12 5l7 7-7 7"/>
+            </svg>
+            Try the predictor
+          </a>
+          <a class="btn btn-ghost" href="#insights">See how the models compare</a>
+        </div>
+      </div>
+
+      <div class="stats reveal" data-delay="2">
+        <div class="stat">
+          <b class="count" data-to="45211" data-sep="1">0</b>
+          <span>Customer calls in the data</span>
+        </div>
+        <div class="stat">
+          <b class="count" data-to="5">0</b>
+          <span>Models compared</span>
+        </div>
+        <div class="stat">
+          <b class="count" data-to="2">0</b>
+          <span>Evaluation scenarios</span>
+        </div>
+        <div class="stat">
+          <b class="count" data-to="0.79" data-dp="2">0</b>
+          <span>Best ROC AUC (RBF SVM)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== predict -->
+  <section id="predict" aria-labelledby="predict-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Step by step</span>
+        <h2 id="predict-title">Score one customer</h2>
+        <p>
+          Three short steps. Every field is something the bank holds in its own
+          records &mdash; nothing about how the call went.
+        </p>
+      </div>
+
+      <!-- shown if the API cannot be reached -->
+      <div class="banner" id="api-banner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.1"/>
+        </svg>
+        <span id="api-banner-text">The server is not responding.</span>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="api-retry">Retry</button>
+      </div>
+
+      <div class="predict-grid">
+
+        <!-- ---------------------------------------------------- the form -->
+        <div class="card reveal">
+          <div class="stepper" role="tablist" aria-label="Form steps">
+            <button class="step-dot" type="button" role="tab" id="tab-1"
+                    aria-controls="step-1" aria-current="step" data-step="1">
+              <i>1</i><span class="lab">Profile</span>
+            </button>
+            <span class="step-rail" aria-hidden="true"></span>
+            <button class="step-dot" type="button" role="tab" id="tab-2"
+                    aria-controls="step-2" data-step="2">
+              <i>2</i><span class="lab">This call</span>
+            </button>
+            <span class="step-rail" aria-hidden="true"></span>
+            <button class="step-dot" type="button" role="tab" id="tab-3"
+                    aria-controls="step-3" data-step="3">
+              <i>3</i><span class="lab">Previous campaign</span>
+            </button>
+          </div>
+
+          <div class="progress" role="progressbar" aria-label="Form progress"
+               aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="progress">
+            <i id="progress-fill"></i>
+          </div>
+
+          <form id="form" novalidate>
+
+            <!-- step 1 -->
+            <div class="panel active" id="step-1" role="tabpanel" aria-labelledby="tab-1">
+              <div class="panel-head">
+                <h3>Who is the customer?</h3>
+                <p>Standing details from the bank&rsquo;s own records.</p>
+              </div>
+
+              <div class="fields">
+                <div class="field slider">
+                  <div class="slider-top">
+                    <label for="age">Age</label>
+                    <output class="bubble" aria-hidden="true" id="age-out" for="age">41</output>
+                  </div>
+                  <input type="range" id="age" name="age" value="41" min="18" max="95" step="1">
+                  <div class="range-ends"><span id="age-min">18</span><span id="age-max">95</span></div>
+                </div>
+
+                <div class="field">
+                  <label for="job">Job</label>
+                  <select id="job" name="job"></select>
+                </div>
+
+                <div class="field">
+                  <label for="marital">Marital status</label>
+                  <select id="marital" name="marital"></select>
+                </div>
+
+                <div class="field">
+                  <label for="education">Education</label>
+                  <select id="education" name="education"></select>
+                </div>
+
+                <div class="field slider span-2">
+                  <div class="slider-top">
+                    <label for="balance">Average yearly balance
+                      <span class="hint">(euros)</span></label>
+                    <output class="bubble" aria-hidden="true" id="balance-out" for="balance">1500</output>
+                  </div>
+                  <input type="range" id="balance" name="balance" value="1500" min="-2000" max="20000" step="50">
+                  <div class="range-ends"><span id="balance-min">-2000</span><span id="balance-max">20000</span></div>
+                </div>
+
+                <div class="field">
+                  <label for="default">Credit in default?</label>
+                  <select id="default" name="default"></select>
+                </div>
+
+                <div class="field">
+                  <label for="housing">Housing loan?</label>
+                  <select id="housing" name="housing"></select>
+                </div>
+
+                <div class="field">
+                  <label for="loan">Personal loan?</label>
+                  <select id="loan" name="loan"></select>
+                </div>
+              </div>
+
+              <div class="panel-nav">
+                <span class="spacer"></span>
+                <button class="btn btn-primary" type="button" data-go="2">
+                  Next: this call
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h13"/><path d="M12 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- step 2 -->
+            <div class="panel" id="step-2" role="tabpanel" aria-labelledby="tab-2">
+              <div class="panel-head">
+                <h3>About this call</h3>
+                <p>When it goes out and how it is placed. How long it lasts is
+                   deliberately left out &mdash; that is only known afterwards.</p>
+              </div>
+
+              <div class="fields">
+                <div class="field">
+                  <label for="contact">Contact method</label>
+                  <select id="contact" name="contact"></select>
+                </div>
+
+                <div class="field">
+                  <label for="month">Month of contact</label>
+                  <select id="month" name="month"></select>
+                </div>
+
+                <div class="field slider">
+                  <div class="slider-top">
+                    <label for="day">Day of the month</label>
+                    <output class="bubble" aria-hidden="true" id="day-out" for="day">15</output>
+                  </div>
+                  <input type="range" id="day" name="day" value="15" min="1" max="31" step="1">
+                  <div class="range-ends"><span id="day-min">1</span><span id="day-max">31</span></div>
+                </div>
+
+                <div class="field slider">
+                  <div class="slider-top">
+                    <label for="campaign">Calls in this campaign</label>
+                    <output class="bubble" aria-hidden="true" id="campaign-out" for="campaign">1</output>
+                  </div>
+                  <input type="range" id="campaign" name="campaign" value="1" min="1" max="30" step="1">
+                  <div class="range-ends"><span id="campaign-min">1</span><span id="campaign-max">30</span></div>
+                </div>
+              </div>
+
+              <div class="panel-nav">
+                <button class="btn btn-ghost" type="button" data-go="1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H6"/><path d="M12 19l-7-7 7-7"/>
+                  </svg>
+                  Back
+                </button>
+                <span class="spacer"></span>
+                <button class="btn btn-primary" type="button" data-go="3">
+                  Next: previous campaign
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h13"/><path d="M12 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- step 3 -->
+            <div class="panel" id="step-3" role="tabpanel" aria-labelledby="tab-3">
+              <div class="panel-head">
+                <h3>The previous campaign</h3>
+                <p>What happened last time the bank called this customer, if it
+                   ever did. These three fields have to agree with each other.</p>
+              </div>
+
+              <div class="fields">
+                <div class="field slider">
+                  <div class="slider-top">
+                    <label for="previous">Earlier contacts</label>
+                    <output class="bubble" aria-hidden="true" id="previous-out" for="previous">0</output>
+                  </div>
+                  <input type="range" id="previous" name="previous" value="0" min="0" max="25" step="1">
+                  <div class="range-ends"><span id="previous-min">0</span><span id="previous-max">25</span></div>
+                  <p class="field-error" id="previous-error" aria-live="polite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5M12 16.3v.1"/>
+                    </svg>
+                    <span></span>
+                  </p>
+                </div>
+
+                <div class="field slider">
+                  <div class="slider-top">
+                    <label for="pdays">Days since last contact
+                      <span class="hint">(&minus;1 = never)</span></label>
+                    <output class="bubble" aria-hidden="true" id="pdays-out" for="pdays">-1</output>
+                  </div>
+                  <input type="range" id="pdays" name="pdays" value="-1" min="-1" max="900" step="1">
+                  <div class="range-ends"><span id="pdays-min">-1</span><span id="pdays-max">900</span></div>
+                  <p class="field-error" id="pdays-error" aria-live="polite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5M12 16.3v.1"/>
+                    </svg>
+                    <span></span>
+                  </p>
+                </div>
+
+                <div class="field span-2">
+                  <label for="poutcome">Outcome of the previous campaign</label>
+                  <select id="poutcome" name="poutcome"></select>
+                </div>
+              </div>
+
+              <div class="panel-nav">
+                <button class="btn btn-ghost" type="button" data-go="2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H6"/><path d="M12 19l-7-7 7-7"/>
+                  </svg>
+                  Back
+                </button>
+                <span class="spacer"></span>
+                <button class="btn btn-primary" type="submit" id="submit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 17l5-5 4 3 6-7"/><path d="M15 8h4v4"/>
+                  </svg>
+                  Ask all five models
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- one-click examples -->
+          <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
+            <div class="card-head" style="margin-bottom:10px">
+              <h4>Or start from an example</h4>
+              <span class="spacer"></span>
+              <span class="small faint">Fills the form and scores it</span>
+            </div>
+            <div class="examples">
+              <button class="example example-a" type="button" data-example="a">
+                <b><span class="tick"></span>Warm lead</b>
+                <span>Retired, 64, said yes last time. Expect a strong yes.</span>
+              </button>
+              <button class="example example-b" type="button" data-example="b">
+                <b><span class="tick"></span>Cold call</b>
+                <span>Blue-collar, 38, never contacted, May. Expect a no.</span>
+              </button>
+              <button class="example example-c" type="button" data-example="c">
+                <b><span class="tick"></span>Young saver</b>
+                <span>Student, 24, first contact in October. Expect a yes.</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------------- the result -->
+        <div class="result" id="result-col">
+          <div class="card reveal" data-delay="1" id="result-card" aria-live="polite" aria-atomic="false">
+
+            <!-- empty state -->
+            <div id="result-empty" class="result-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/>
+              </svg>
+              <p>Fill the three steps, or pick an example, and the five models
+                 will vote here.</p>
+            </div>
+
+            <!-- loading skeleton -->
+            <div id="result-loading" class="skeleton" hidden>
+              <div class="sk sk-gauge"></div>
+              <div class="sk sk-line"></div>
+              <div class="sk sk-row"></div>
+              <div class="sk sk-row"></div>
+              <div class="sk sk-row"></div>
+            </div>
+
+            <!-- the real result -->
+            <div id="result-body" hidden>
+              <div class="gauge-block" id="verdict">
+                <div class="gauge">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+                    <circle class="fill" id="gauge-fill" cx="60" cy="60" r="52" fill="none" stroke-width="10"
+                            stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+                  </svg>
+                  <div class="gauge-centre">
+                    <b id="gauge-votes">0</b>
+                    <span>OF 5 YES</span>
+                  </div>
+                </div>
+                <div class="gauge-copy">
+                  <h3 id="verdict-title">&mdash;</h3>
+                  <p id="verdict-text"></p>
+                </div>
+              </div>
+
+              <div class="card-head" style="margin:26px 0 12px">
+                <h4>What each model said</h4>
+              </div>
+              <div class="model-list" id="model-list"></div>
+
+              <div class="card-head" style="margin:26px 0 12px">
+                <h4>How far past its own
+                  <span class="term" tabindex="0" data-tip="The cut-off chosen on the validation split, never on the test split. A score above it counts as a yes.">threshold</span>
+                  each model is</h4>
+              </div>
+              <div class="rank-list" id="rank-list"></div>
+              <div class="rank-legend">
+                <b><span class="tickmark"></span>Threshold</b>
+                <b class="faint">Bar length =
+                  <span class="term" tabindex="0" data-tip="The share of held-out customers this model scored at or below this customer. 90% means only one in ten scored higher.">percentile</span>
+                  of the score among held-out customers</b>
+              </div>
+
+              <div class="card-head" style="margin:26px 0 12px">
+                <h4>Why the linear SVM leaned that way</h4>
+              </div>
+              <p class="small muted" style="margin-bottom:12px">
+                The linear SVM is the one model whose
+                <span class="term" tabindex="0" data-tip="For a linear SVM: the weighted sum of the indicator features plus the bias. Positive means the model is on the yes side of its boundary.">decision value</span>
+                is just a sum, so its reasoning can be read off directly. Teal
+                pushes toward yes, orange toward no.
+              </p>
+              <div class="contrib" id="contrib"></div>
+              <div class="contrib-foot" id="contrib-foot"></div>
+
+              <details class="more" style="margin-top:22px">
+                <summary>The 15 prepared features the models actually saw</summary>
+                <div class="more-body">
+                  <p class="small muted">
+                    Your raw answers are binned and grouped exactly as they were
+                    during training. This is the row that went into every model.
+                  </p>
+                  <div class="table-wrap">
+                    <table>
+                      <caption class="sr-only">Prepared feature values for this customer</caption>
+                      <thead><tr><th scope="col">Feature</th><th scope="col">Value</th></tr></thead>
+                      <tbody id="feature-rows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= insights -->
+  <section id="insights" aria-labelledby="insights-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Insights</span>
+        <h2 id="insights-title">How the five models compare</h2>
+        <p>
+          Every number below is measured once, on a test split the models never
+          saw during training or threshold tuning. Switch the scenario to see why
+          <em>how you split the data</em> matters more than which model you pick.
+        </p>
+      </div>
+
+      <div class="toggle-row reveal">
+        <div class="segmented" role="tablist" aria-label="Evaluation scenario">
+          <span class="thumb" id="seg-thumb" aria-hidden="true"></span>
+          <button type="button" role="tab" id="seg-A" aria-selected="true" data-scenario="A">
+            <span class="seg-long">Scenario </span>A &middot; random</button>
+          <button type="button" role="tab" id="seg-B" aria-selected="false" data-scenario="B">
+            <span class="seg-long">Scenario </span>B &middot; time-ordered</button>
+        </div>
+        <p class="small muted" id="scenario-note" style="margin:0;flex:1 1 240px"></p>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card chart-box reveal">
+          <div class="card-head">
+            <h3>Quality on the minority class</h3>
+          </div>
+          <p class="small muted" style="margin-bottom:14px">
+            F1, average precision and ROC AUC for the customers who said yes.
+            Higher is better in all three.
+          </p>
+          <div class="chart-canvas"><canvas id="chart-metrics"></canvas></div>
+          <p class="caveat" id="metrics-caveat"></p>
+        </div>
+
+        <div class="card chart-box reveal" data-delay="1">
+          <div class="card-head">
+            <h3>Precision against recall</h3>
+          </div>
+          <p class="small muted" style="margin-bottom:14px">
+            At the threshold each model was given. Catching more subscribers
+            means calling more people who will say no.
+          </p>
+          <div class="chart-canvas"><canvas id="chart-pr"></canvas></div>
+          <p class="caveat">Both measured on the yes class only.</p>
+        </div>
+
+        <div class="card reveal span-2" data-delay="2">
+          <div class="card-head">
+            <h3>Subscriber share in each partition</h3>
+          </div>
+          <p class="small muted" style="margin-bottom:16px">
+            Scenario A is shuffled, so all three partitions look alike. Scenario B
+            cuts the calendar in order, so the test split lands on a stretch of the
+            campaign that behaved nothing like the training data.
+          </p>
+          <div class="share-grid" id="share-grid"></div>
+        </div>
+
+        <div class="card reveal span-2" data-delay="3">
+          <div class="note alert" id="scenario-callout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3.5l9 16H3l9-16z"/><path d="M12 10v4M12 17.2v.1"/>
+            </svg>
+            <div>
+              <strong>The honest finding.</strong>
+              Under Scenario B the subscriber share climbs from 5.8&#37; in training
+              to 40.7&#37; in the test window, and every model&rsquo;s ability to
+              <em>rank</em> customers collapses: ROC AUC falls from 0.75&ndash;0.79
+              in Scenario A to 0.54&ndash;0.64. Simply answering <em>yes to
+              everybody</em> reaches an F1 of 0.5786 there &mdash; beating four of
+              the five models, with only Naive Bayes creeping past it at 0.5859.
+              A good score on a shuffled split is not evidence that a model would
+              have worked on next month&rsquo;s calls.
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal span-2" data-delay="4">
+          <div class="card-head">
+            <h3 id="table-title">Scenario A &mdash; full test results</h3>
+            <span class="spacer"></span>
+            <span class="small faint">Chosen threshold per model, plus both constant baselines</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Test-set metrics for every model in the selected scenario</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Threshold</th>
+                  <th scope="col">F1 (yes)</th>
+                  <th scope="col">Precision</th>
+                  <th scope="col">Recall</th>
+                  <th scope="col">ROC AUC</th>
+                  <th scope="col">Avg. precision</th>
+                  <th scope="col">Accuracy</th>
+                </tr>
+              </thead>
+              <tbody id="results-rows"></tbody>
+            </table>
+          </div>
+          <p class="caveat">
+            This table is the same data the charts draw, for anyone who would
+            rather read the numbers than the bars.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== how it works -->
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Method</span>
+        <h2 id="how-title">How it works</h2>
+        <p>
+          Seven steps, in the order they were run. The rule that matters most is
+          the last-but-one: the test split is touched exactly once.
+        </p>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="tl">
+          <h4><span class="num-tag">01</span>Data</h4>
+          <p>45,211 real marketing calls from a Portuguese bank (UCI Bank
+             Marketing, <code>bank-full.csv</code>). 11.7&#37; of them ended in a
+             subscription, so a model that always says no is already 88&#37;
+             accurate &mdash; and useless.</p>
+        </div>
+        <div class="tl">
+          <h4><span class="num-tag">02</span>Clean &mdash; and drop <code>duration</code></h4>
+          <p>Call length is the single strongest column in the file, and it is
+             only known once the call has ended. Keeping it would make the model
+             look brilliant and be unusable. It is dropped. 16 duplicate
+             predictor profiles were collapsed, leaving 45,195 rows.</p>
+        </div>
+        <div class="tl">
+          <h4><span class="num-tag">03</span>Split</h4>
+          <p>Train, validation and test. Scenario A shuffles at random (60/20/20,
+             stratified); Scenario B cuts the calendar in order (70/15/15) to ask
+             the harder question: would this have worked on later calls?</p>
+        </div>
+        <div class="tl">
+          <h4><span class="num-tag">04</span>Train</h4>
+          <p>Five models: ID3 written from scratch, categorical Naive Bayes, an
+             entropy decision tree, a linear SVM and an RBF SVM. Every transform
+             &mdash; bins, medians, encoders &mdash; is fitted on the training
+             split alone.</p>
+        </div>
+        <div class="tl">
+          <h4><span class="num-tag">05</span>Tune on validation</h4>
+          <p>Depth, <em>C</em>, gamma and the decision threshold are all chosen by
+             maximising F1 on the validation split. The threshold matters: at the
+             textbook 0.5 these models barely find any subscribers at all.</p>
+        </div>
+        <div class="tl">
+          <h4><span class="num-tag">06</span>Test once</h4>
+          <p>With every choice locked, the test split is scored one time. A paired
+             bootstrap over 1,000 resamples then asks which gaps between models are
+             bigger than noise &mdash; 9 of 12 comparisons are.</p>
+        </div>
+        <div class="tl">
+          <h4><span class="num-tag">07</span>Deploy</h4>
+          <p>The fitted models, encoders and bin edges are packed into one bundle.
+             This page loads that bundle and calls the same scoring code the report
+             used, so the numbers here match the numbers there.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ about -->
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">About</span>
+        <h2 id="about-title">Who built this, and what it is not for</h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="card reveal">
+          <div class="card-head"><h3>The project</h3></div>
+          <p>
+            Final project for <strong>Introduction to Machine Learning,
+            Section 7A</strong>, The University of Lahore. It brings together three
+            assignments &mdash; a from-scratch ID3 tree, Naive Bayes against a
+            scikit-learn decision tree, and linear against RBF support vector
+            machines &mdash; into one comparison on a single dataset, with one
+            preparation pipeline and one evaluation protocol.
+          </p>
+          <div class="people">
+            <div class="person">
+              <span class="avatar" aria-hidden="true">NF</span>
+              <span><b>Nida Fatima</b><span>70146296</span></span>
+            </div>
+            <div class="person">
+              <span class="avatar" aria-hidden="true">MU</span>
+              <span><b>M. Umer</b><span>70146876</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card reveal" data-delay="1">
+          <div class="card-head"><h3>Data and credit</h3></div>
+          <p class="small">
+            <strong>UCI Bank Marketing.</strong> S. Moro, P. Rita and P. Cortez,
+            <em>Bank Marketing</em>, UCI Machine Learning Repository, 2014.
+            Licensed <a href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The data
+            describes direct marketing calls made by a Portuguese retail bank
+            between May 2008 and November 2010.
+          </p>
+          <div class="note alert" style="margin-top:16px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.1"/>
+            </svg>
+            <div class="small">
+              <strong>Educational demonstration only.</strong> This is coursework.
+              It is not a product, not financial advice, and must not be used to
+              decide who a real bank calls, what anyone is offered, or on what
+              terms. The models were fitted on 2008&ndash;2010 Portuguese data and
+              carry whatever biases that campaign carried; Scenario B shows they
+              do not even hold up across the same campaign&rsquo;s own calendar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>Term Deposit Subscription Predictor &mdash; Nida Fatima &amp; M. Umer, ML Section 7A</span>
+    <span class="spacer"></span>
+    <span class="faint">Educational demo &middot; UCI Bank Marketing (CC BY 4.0)</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

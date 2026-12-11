@@ -1,5 +1,21 @@
-numpy>=1.26
-pandas>=2.2
-scikit-learn>=1.5
-matplotlib>=3.8
-joblib>=1.3
+# Dependencies for the whole project: the training/analysis scripts and the
+# web app that serves the fitted models.
+#
+# Why these are pinned rather than ranged: artifacts/bundle.joblib holds
+# pickled scikit-learn estimators. Unpickling under a different minor version
+# raises InconsistentVersionWarning and can fail outright, so the pin has to
+# match the version that FITTED the bundle. That is 1.10.0, which is also what
+# app/requirements.txt already pins. (The report's reproducibility block
+# records 1.9.1 from the original notebook run; the deployable artifacts in
+# this folder were rebuilt under 1.10.0 and load under it with no warning.)
+
+# --- modelling and analysis (run_all.py, final_project.py, build_bundle.py) ---
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
+joblib==1.6.0
+
+# --- serving (server.py) ---
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
