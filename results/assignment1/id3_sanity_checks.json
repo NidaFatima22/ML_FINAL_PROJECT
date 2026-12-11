@@ -1,0 +1,10 @@
+{
+  "pure_entropy_zero": true,
+  "balanced_entropy_one_bit": true,
+  "perfect_split_gain_one_bit": true,
+  "constant_attribute_gain_zero": true,
+  "perfect_split_predictions_correct": true,
+  "unseen_branch_falls_back_to_parent": true,
+  "tied_votes_choose_no": true,
+  "native_multiway_split": true
+}

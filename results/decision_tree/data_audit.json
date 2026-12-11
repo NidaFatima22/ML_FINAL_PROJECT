@@ -1,0 +1,35 @@
+{
+  "raw_rows": 45211,
+  "raw_columns": 17,
+  "raw_missing_cells": 0,
+  "raw_duplicates": 0,
+  "profile_duplicates_removed": 16,
+  "clean_rows": 45195,
+  "text_changes": 0,
+  "unknown_counts": {
+    "job": 288,
+    "education": 1857,
+    "contact": 13020,
+    "poutcome": 36959
+  },
+  "invalid_counts": {
+    "age": 0,
+    "balance": 0,
+    "day": 0,
+    "duration": 0,
+    "campaign": 0,
+    "pdays": 0,
+    "previous": 0
+  },
+  "history_inconsistencies": 0,
+  "conflicting_profiles": 0,
+  "raw_target_counts": {
+    "no": 39922,
+    "yes": 5289
+  },
+  "clean_target_counts": {
+    "no": 39906,
+    "yes": 5289
+  },
+  "input_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d"
+}

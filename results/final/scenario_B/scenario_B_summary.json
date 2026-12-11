@@ -1,0 +1,72 @@
+{
+  "split": [
+    {
+      "split": "train",
+      "rows": 31671,
+      "no": 29826,
+      "yes": 1845,
+      "yes_rate": 0.05825518613242398,
+      "first_source_row": 1,
+      "last_source_row": 31671,
+      "first_contact_day": "5 may",
+      "last_contact_day": "6 apr"
+    },
+    {
+      "split": "validation",
+      "rows": 7062,
+      "no": 6255,
+      "yes": 807,
+      "yes_rate": 0.11427357689039933,
+      "first_source_row": 31672,
+      "last_source_row": 38733,
+      "first_contact_day": "7 apr",
+      "last_contact_day": "15 may"
+    },
+    {
+      "split": "test",
+      "rows": 6478,
+      "no": 3841,
+      "yes": 2637,
+      "yes_rate": 0.4070700833590614,
+      "first_source_row": 38734,
+      "last_source_row": 45211,
+      "first_contact_day": "18 may",
+      "last_contact_day": "17 nov"
+    }
+  ],
+  "leakage_checks_passed": true,
+  "thresholds": {
+    "ID3": 0.09,
+    "Naive Bayes": 0.07,
+    "Decision tree": 0.08,
+    "Linear SVM": -0.9946152586559032,
+    "RBF SVM": -0.1319354623237463
+  },
+  "test_yes_rate": 0.4070700833590614,
+  "id3_selected": {
+    "max_depth": 5.0,
+    "min_samples_split": 500.0,
+    "nodes": 314.0,
+    "leaves": 267.0,
+    "validation_AP": 0.19492491442412813
+  },
+  "svm_settings": {
+    "Linear SVM": {
+      "kernel": "linear",
+      "C": 0.1,
+      "class_weight": "balanced"
+    },
+    "RBF SVM": {
+      "kernel": "rbf",
+      "C": 1.0,
+      "gamma": 0.02,
+      "class_weight": "balanced"
+    }
+  },
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1"
+  }
+}

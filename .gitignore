@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Logs and run output
+*.log
+
+# Written by the app when a call list is scored
+app/scored_customers.csv
+
+# Redundant: this archive duplicates the files already tracked here
+Final_Project_Files.zip
+
+# OS cruft
+Thumbs.db
+desktop.ini
+.DS_Store

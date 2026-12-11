@@ -1,0 +1,4 @@
+split,rows,no,yes,yes_rate,first_source_row,last_source_row,first_contact_day,last_contact_day
+train,31671,29826,1845,0.05825518613242398,1,31671,5 may,6 apr
+validation,7062,6255,807,0.11427357689039933,31672,38733,7 apr,15 may
+test,6478,3841,2637,0.4070700833590614,38734,45211,18 may,17 nov

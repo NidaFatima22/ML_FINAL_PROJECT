@@ -1,0 +1,74 @@
+{
+  "fit_row_count": 31671,
+  "numeric_medians": {
+    "age": 40.0,
+    "balance": 398.0
+  },
+  "positive_balance_quartile_cutpoints": [
+    210.0,
+    613.0,
+    1691.0
+  ],
+  "training_iqr_fences": {
+    "age": {
+      "q1": 33.0,
+      "q3": 49.0,
+      "lower": 9.0,
+      "upper": 73.0
+    },
+    "balance": {
+      "q1": 47.0,
+      "q3": 1328.0,
+      "lower": -1874.5,
+      "upper": 3249.5
+    },
+    "previous": {
+      "q1": 1.0,
+      "q3": 4.0,
+      "lower": -3.5,
+      "upper": 8.5
+    },
+    "pdays": {
+      "q1": 135.0,
+      "q3": 244.0,
+      "lower": -28.5,
+      "upper": 407.5
+    }
+  },
+  "feature_names": [
+    "age_band",
+    "job",
+    "marital",
+    "education",
+    "default",
+    "balance_band",
+    "loan_profile",
+    "previous_contacts_band",
+    "previous_recency_band",
+    "previous_outcome"
+  ],
+  "excluded_features": [
+    "contact",
+    "day",
+    "month",
+    "duration",
+    "campaign"
+  ],
+  "age_boundaries": [
+    29,
+    39,
+    49,
+    59
+  ],
+  "previous_count_boundaries": [
+    0,
+    1,
+    3
+  ],
+  "recency_boundaries": [
+    -1,
+    90,
+    180,
+    365
+  ]
+}

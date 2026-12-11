@@ -1,0 +1,202 @@
+|--- poutcome_success <= 0.500
+|   |--- contact_unknown <= 0.500
+|   |   |--- housing_no <= 0.500
+|   |   |   |--- month_oct <= 0.500
+|   |   |   |   |--- month_mar <= 0.500
+|   |   |   |   |   |--- month_jun <= 0.500
+|   |   |   |   |   |   |--- marital_single <= 0.500
+|   |   |   |   |   |   |   |--- balance_bin_bin_4 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [5052.000, 342.000] class: 0
+|   |   |   |   |   |   |   |--- balance_bin_bin_4 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [1094.000, 120.000] class: 0
+|   |   |   |   |   |   |--- marital_single >  0.500
+|   |   |   |   |   |   |   |--- day_17 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [2034.000, 250.000] class: 0
+|   |   |   |   |   |   |   |--- day_17 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [137.000, 2.000] class: 0
+|   |   |   |   |   |--- month_jun >  0.500
+|   |   |   |   |   |   |--- education_secondary <= 0.500
+|   |   |   |   |   |   |   |--- weights: [36.000, 15.000] class: 0
+|   |   |   |   |   |   |--- education_secondary >  0.500
+|   |   |   |   |   |   |   |--- weights: [34.000, 18.000] class: 0
+|   |   |   |   |--- month_mar >  0.500
+|   |   |   |   |   |--- weights: [37.000, 26.000] class: 0
+|   |   |   |--- month_oct >  0.500
+|   |   |   |   |--- weights: [47.000, 31.000] class: 0
+|   |   |--- housing_no >  0.500
+|   |   |   |--- month_aug <= 0.500
+|   |   |   |   |--- month_jul <= 0.500
+|   |   |   |   |   |--- month_nov <= 0.500
+|   |   |   |   |   |   |--- month_jan <= 0.500
+|   |   |   |   |   |   |   |--- month_feb <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [1266.000, 692.000] class: 0
+|   |   |   |   |   |   |   |--- month_feb >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [678.000, 148.000] class: 0
+|   |   |   |   |   |   |--- month_jan >  0.500
+|   |   |   |   |   |   |   |--- day_29 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [277.000, 53.000] class: 0
+|   |   |   |   |   |   |   |--- day_29 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [164.000, 7.000] class: 0
+|   |   |   |   |   |--- month_nov >  0.500
+|   |   |   |   |   |   |--- day_19 <= 0.500
+|   |   |   |   |   |   |   |--- age_bin_bin_0 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [599.000, 82.000] class: 0
+|   |   |   |   |   |   |   |--- age_bin_bin_0 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [76.000, 25.000] class: 0
+|   |   |   |   |   |   |--- day_19 >  0.500
+|   |   |   |   |   |   |   |--- campaign_group_2-3 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [114.000, 4.000] class: 0
+|   |   |   |   |   |   |   |--- campaign_group_2-3 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [72.000, 5.000] class: 0
+|   |   |   |   |--- month_jul >  0.500
+|   |   |   |   |   |--- previous_group_0 <= 0.500
+|   |   |   |   |   |   |--- weights: [38.000, 26.000] class: 0
+|   |   |   |   |   |--- previous_group_0 >  0.500
+|   |   |   |   |   |   |--- marital_married <= 0.500
+|   |   |   |   |   |   |   |--- balance_bin_bin_0 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [497.000, 92.000] class: 0
+|   |   |   |   |   |   |   |--- balance_bin_bin_0 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [210.000, 20.000] class: 0
+|   |   |   |   |   |   |--- marital_married >  0.500
+|   |   |   |   |   |   |   |--- balance_bin_bin_3 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [798.000, 41.000] class: 0
+|   |   |   |   |   |   |   |--- balance_bin_bin_3 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [185.000, 21.000] class: 0
+|   |   |   |--- month_aug >  0.500
+|   |   |   |   |--- campaign_group_1 <= 0.500
+|   |   |   |   |   |--- poutcome_unknown <= 0.500
+|   |   |   |   |   |   |--- weights: [40.000, 16.000] class: 0
+|   |   |   |   |   |--- poutcome_unknown >  0.500
+|   |   |   |   |   |   |--- day_29 <= 0.500
+|   |   |   |   |   |   |   |--- day_5 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [2114.000, 153.000] class: 0
+|   |   |   |   |   |   |   |--- day_5 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [46.000, 14.000] class: 0
+|   |   |   |   |   |   |--- day_29 >  0.500
+|   |   |   |   |   |   |   |--- weights: [139.000, 0.000] class: 0
+|   |   |   |   |--- campaign_group_1 >  0.500
+|   |   |   |   |   |--- marital_married <= 0.500
+|   |   |   |   |   |   |--- age_bin_bin_0 <= 0.500
+|   |   |   |   |   |   |   |--- weights: [69.000, 27.000] class: 0
+|   |   |   |   |   |   |--- age_bin_bin_0 >  0.500
+|   |   |   |   |   |   |   |--- weights: [51.000, 18.000] class: 0
+|   |   |   |   |   |--- marital_married >  0.500
+|   |   |   |   |   |   |--- education_tertiary <= 0.500
+|   |   |   |   |   |   |   |--- education_secondary <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [50.000, 5.000] class: 0
+|   |   |   |   |   |   |   |--- education_secondary >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [98.000, 16.000] class: 0
+|   |   |   |   |   |   |--- education_tertiary >  0.500
+|   |   |   |   |   |   |   |--- weights: [80.000, 20.000] class: 0
+|   |--- contact_unknown >  0.500
+|   |   |--- marital_married <= 0.500
+|   |   |   |--- day_30 <= 0.500
+|   |   |   |   |--- month_may <= 0.500
+|   |   |   |   |   |--- month_jun <= 0.500
+|   |   |   |   |   |   |--- month_jul <= 0.500
+|   |   |   |   |   |   |   |--- weights: [57.000, 12.000] class: 0
+|   |   |   |   |   |   |--- month_jul >  0.500
+|   |   |   |   |   |   |   |--- weights: [76.000, 7.000] class: 0
+|   |   |   |   |   |--- month_jun >  0.500
+|   |   |   |   |   |   |--- age_bin_bin_4 <= 0.500
+|   |   |   |   |   |   |   |--- age_bin_bin_1 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [596.000, 48.000] class: 0
+|   |   |   |   |   |   |   |--- age_bin_bin_1 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [149.000, 4.000] class: 0
+|   |   |   |   |   |   |--- age_bin_bin_4 >  0.500
+|   |   |   |   |   |   |   |--- campaign_group_1 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [96.000, 1.000] class: 0
+|   |   |   |   |   |   |   |--- campaign_group_1 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [54.000, 2.000] class: 0
+|   |   |   |   |--- month_may >  0.500
+|   |   |   |   |   |--- day_12 <= 0.500
+|   |   |   |   |   |   |--- day_5 <= 0.500
+|   |   |   |   |   |   |   |--- campaign_group_8+ <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [1467.000, 75.000] class: 0
+|   |   |   |   |   |   |   |--- campaign_group_8+ >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [69.000, 0.000] class: 0
+|   |   |   |   |   |   |--- day_5 >  0.500
+|   |   |   |   |   |   |   |--- weights: [77.000, 0.000] class: 0
+|   |   |   |   |   |--- day_12 >  0.500
+|   |   |   |   |   |   |--- weights: [91.000, 0.000] class: 0
+|   |   |   |--- day_30 >  0.500
+|   |   |   |   |--- education_secondary <= 0.500
+|   |   |   |   |   |--- weights: [44.000, 8.000] class: 0
+|   |   |   |   |--- education_secondary >  0.500
+|   |   |   |   |   |--- weights: [51.000, 9.000] class: 0
+|   |   |--- marital_married >  0.500
+|   |   |   |--- month_may <= 0.500
+|   |   |   |   |--- month_jun <= 0.500
+|   |   |   |   |   |--- month_jul <= 0.500
+|   |   |   |   |   |   |--- weights: [42.000, 17.000] class: 0
+|   |   |   |   |   |--- month_jul >  0.500
+|   |   |   |   |   |   |--- weights: [86.000, 3.000] class: 0
+|   |   |   |   |--- month_jun >  0.500
+|   |   |   |   |   |--- age_bin_bin_0 <= 0.500
+|   |   |   |   |   |   |--- campaign_group_8+ <= 0.500
+|   |   |   |   |   |   |   |--- day_11 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [1379.000, 44.000] class: 0
+|   |   |   |   |   |   |   |--- day_11 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [77.000, 6.000] class: 0
+|   |   |   |   |   |   |--- campaign_group_8+ >  0.500
+|   |   |   |   |   |   |   |--- job_blue-collar <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [74.000, 0.000] class: 0
+|   |   |   |   |   |   |   |--- job_blue-collar >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [52.000, 1.000] class: 0
+|   |   |   |   |   |--- age_bin_bin_0 >  0.500
+|   |   |   |   |   |   |--- campaign_group_1 <= 0.500
+|   |   |   |   |   |   |   |--- weights: [77.000, 10.000] class: 0
+|   |   |   |   |   |   |--- campaign_group_1 >  0.500
+|   |   |   |   |   |   |   |--- weights: [49.000, 3.000] class: 0
+|   |   |   |--- month_may >  0.500
+|   |   |   |   |--- day_12 <= 0.500
+|   |   |   |   |   |--- job_self-employed <= 0.500
+|   |   |   |   |   |   |--- job_management <= 0.500
+|   |   |   |   |   |   |   |--- age_bin_bin_4 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [1936.000, 53.000] class: 0
+|   |   |   |   |   |   |   |--- age_bin_bin_4 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [360.000, 4.000] class: 0
+|   |   |   |   |   |   |--- job_management >  0.500
+|   |   |   |   |   |   |   |--- balance_bin_bin_0 <= 0.500
+|   |   |   |   |   |   |   |   |--- weights: [275.000, 4.000] class: 0
+|   |   |   |   |   |   |   |--- balance_bin_bin_0 >  0.500
+|   |   |   |   |   |   |   |   |--- weights: [90.000, 0.000] class: 0
+|   |   |   |   |   |--- job_self-employed >  0.500
+|   |   |   |   |   |   |--- weights: [76.000, 0.000] class: 0
+|   |   |   |   |--- day_12 >  0.500
+|   |   |   |   |   |--- weights: [81.000, 0.000] class: 0
+|--- poutcome_success >  0.500
+|   |--- housing_no <= 0.500
+|   |   |--- month_may <= 0.500
+|   |   |   |--- age_bin_bin_1 <= 0.500
+|   |   |   |   |--- education_secondary <= 0.500
+|   |   |   |   |   |--- weights: [30.000, 50.000] class: 1
+|   |   |   |   |--- education_secondary >  0.500
+|   |   |   |   |   |--- weights: [36.000, 40.000] class: 1
+|   |   |   |--- age_bin_bin_1 >  0.500
+|   |   |   |   |--- weights: [28.000, 26.000] class: 0
+|   |   |--- month_may >  0.500
+|   |   |   |--- weights: [49.000, 30.000] class: 0
+|   |--- housing_no >  0.500
+|   |   |--- age_bin_bin_2 <= 0.500
+|   |   |   |--- month_aug <= 0.500
+|   |   |   |   |--- previous_group_1 <= 0.500
+|   |   |   |   |   |--- campaign_group_1 <= 0.500
+|   |   |   |   |   |   |--- education_tertiary <= 0.500
+|   |   |   |   |   |   |   |--- weights: [29.000, 62.000] class: 1
+|   |   |   |   |   |   |--- education_tertiary >  0.500
+|   |   |   |   |   |   |   |--- weights: [13.000, 40.000] class: 1
+|   |   |   |   |   |--- campaign_group_1 >  0.500
+|   |   |   |   |   |   |--- education_tertiary <= 0.500
+|   |   |   |   |   |   |   |--- weights: [16.000, 75.000] class: 1
+|   |   |   |   |   |   |--- education_tertiary >  0.500
+|   |   |   |   |   |   |   |--- weights: [20.000, 50.000] class: 1
+|   |   |   |   |--- previous_group_1 >  0.500
+|   |   |   |   |   |--- marital_married <= 0.500
+|   |   |   |   |   |   |--- weights: [19.000, 57.000] class: 1
+|   |   |   |   |   |--- marital_married >  0.500
+|   |   |   |   |   |   |--- weights: [30.000, 47.000] class: 1
+|   |   |   |--- month_aug >  0.500
+|   |   |   |   |--- weights: [30.000, 48.000] class: 1
+|   |   |--- age_bin_bin_2 >  0.500
+|   |   |   |--- weights: [31.000, 48.000] class: 1

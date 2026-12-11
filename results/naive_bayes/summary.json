@@ -1,0 +1,147 @@
+{
+  "model": "Categorical Naive Bayes",
+  "alpha": 0.1,
+  "validation_AP": 0.39464557039962744,
+  "threshold": 0.41,
+  "validation_F1": 0.4150772025431426,
+  "test_results": [
+    {
+      "model": "Always no",
+      "threshold": null,
+      "accuracy": 0.8829516539440203,
+      "precision_yes": 0.0,
+      "recall_yes": 0.0,
+      "F1_yes": 0.0,
+      "balanced_accuracy": 0.5,
+      "ROC_AUC": 0.5,
+      "average_precision": 0.11704834605597965,
+      "TN": 7981,
+      "FP": 0,
+      "FN": 1058,
+      "TP": 0
+    },
+    {
+      "model": "Naive Bayes default",
+      "threshold": 0.5,
+      "accuracy": 0.8683482686137847,
+      "precision_yes": 0.4276315789473684,
+      "recall_yes": 0.3686200378071834,
+      "F1_yes": 0.39593908629441626,
+      "balanced_accuracy": 0.6516073500651003,
+      "ROC_AUC": 0.760558156908101,
+      "average_precision": 0.38382177200260714,
+      "TN": 7459,
+      "FP": 522,
+      "FN": 668,
+      "TP": 390
+    },
+    {
+      "model": "Naive Bayes selected",
+      "threshold": 0.41,
+      "accuracy": 0.8572850979090607,
+      "precision_yes": 0.39587073608617596,
+      "recall_yes": 0.4168241965973535,
+      "F1_yes": 0.40607734806629836,
+      "balanced_accuracy": 0.6662494620375565,
+      "ROC_AUC": 0.760558156908101,
+      "average_precision": 0.38382177200260714,
+      "TN": 7308,
+      "FP": 673,
+      "FN": 617,
+      "TP": 441
+    }
+  ],
+  "example": {
+    "source_csv_line": 20275,
+    "actual": 0,
+    "prepared_features": {
+      "job": "management",
+      "marital": "divorced",
+      "education": "tertiary",
+      "default": "no",
+      "housing": "no",
+      "loan": "no",
+      "contact": "cellular",
+      "month": "aug",
+      "poutcome": "unknown",
+      "day": "11",
+      "age_bin": "bin_0",
+      "balance_bin": "bin_2",
+      "campaign_group": "2-3",
+      "previous_group": "0",
+      "contact_recency": "never"
+    },
+    "class_counts": [
+      23944,
+      3173
+    ],
+    "class_priors": [
+      0.882988531179702,
+      0.11701146882029712
+    ],
+    "log_scores": [
+      -16.853772337386154,
+      -18.09002078346689
+    ],
+    "posterior_no_yes": [
+      0.7749103269984661,
+      0.22508967300153393
+    ],
+    "selected_prediction": 0,
+    "feature_example": {
+      "name": "poutcome",
+      "value": "unknown",
+      "code": 4,
+      "number_of_categories": 5,
+      "counts_by_class": [
+        20091,
+        2073
+      ],
+      "likelihoods": [
+        0.839069514919919,
+        0.6532535055931937
+      ]
+    }
+  },
+  "audit": {
+    "raw_rows": 45211,
+    "raw_columns": 17,
+    "raw_missing_cells": 0,
+    "raw_duplicates": 0,
+    "profile_duplicates_removed": 16,
+    "clean_rows": 45195,
+    "text_changes": 0,
+    "unknown_counts": {
+      "job": 288,
+      "education": 1857,
+      "contact": 13020,
+      "poutcome": 36959
+    },
+    "invalid_counts": {
+      "age": 0,
+      "balance": 0,
+      "day": 0,
+      "duration": 0,
+      "campaign": 0,
+      "pdays": 0,
+      "previous": 0
+    },
+    "history_inconsistencies": 0,
+    "conflicting_profiles": 0,
+    "raw_target_counts": {
+      "no": 39922,
+      "yes": 5289
+    },
+    "clean_target_counts": {
+      "no": 39906,
+      "yes": 5289
+    },
+    "input_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1"
+  }
+}

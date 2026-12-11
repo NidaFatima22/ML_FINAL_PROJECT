@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "split_ids_disjoint": true,
+    "all_rows_assigned_once": true,
+    "ordered_holdout_boundaries": true,
+    "preprocessor_fitted_on_training_rows_only": true,
+    "target_and_metadata_absent_from_predictors": true,
+    "excluded_current_campaign_fields_absent": true,
+    "consistent_feature_schema": true,
+    "no_missing_prepared_values": true,
+    "heldout_transform_does_not_modify_parameters": true,
+    "training_only_parameters_reproduce_exactly": true,
+    "no_identical_raw_records_across_splits": true,
+    "whole_contiguous_contact_day_blocks": true
+  },
+  "all_automated_checks_passed": true,
+  "split_strategy": "Source-order chronological holdout, approximately 70/15/15; boundaries moved forward to the next contact-day block.",
+  "limitations": [
+    "No customer ID: customer-disjoint evaluation cannot be verified.",
+    "No full timestamps/year: chronology assumes original UCI ordering was preserved.",
+    "Label maturity dates are unavailable: no independently verified label-delay purge.",
+    "Previous-campaign/profile fields are assumed available at scoring time.",
+    "Strong change in target prevalence across ordered splits limits generalization."
+  ]
+}

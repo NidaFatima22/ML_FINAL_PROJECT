@@ -1,0 +1,7 @@
+kernel,C,gamma,class_weight,validation_AP,support_vectors,fit_seconds
+linear,0.01,,none,0.3470955629624636,6257,16.0
+linear,0.1,,none,0.3025209048208031,6072,16.0
+linear,1.0,,none,0.2879136980436144,8559,24.4
+linear,0.01,,balanced,0.41099465359887033,18702,66.7
+linear,0.1,,balanced,0.416464528920129,17988,64.8
+linear,1.0,,balanced,0.41525030839428834,17874,82.5

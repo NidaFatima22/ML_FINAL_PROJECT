@@ -1,0 +1,10 @@
+comparison,metric,observed_difference,95_low,95_high,interval_excludes_zero
+RBF SVM minus Naive Bayes,F1,0.048855,0.028387,0.067267,True
+RBF SVM minus Naive Bayes,AP,0.018704,0.002889,0.033923,True
+RBF SVM minus Naive Bayes,ROC_AUC,0.031153,0.022984,0.039754,True
+RBF SVM minus Decision tree,F1,-0.009402,-0.025506,0.007925,False
+RBF SVM minus Decision tree,AP,0.019696,0.001469,0.039788,True
+RBF SVM minus Decision tree,ROC_AUC,0.033794,0.0236,0.04459,True
+RBF SVM minus Linear SVM,F1,0.033222,0.017167,0.049683,True
+RBF SVM minus Linear SVM,AP,0.015856,0.006076,0.023837,True
+RBF SVM minus Linear SVM,ROC_AUC,0.017986,0.012053,0.024004,True

@@ -1,0 +1,231 @@
+{
+  "model": "Entropy decision tree",
+  "parameters": {
+    "criterion": "entropy",
+    "max_depth": 8,
+    "min_samples_leaf": 50,
+    "random_state": 42
+  },
+  "validation_AP": 0.3934031698590338,
+  "threshold": 0.25,
+  "validation_F1": 0.4584629053753887,
+  "test_results": [
+    {
+      "model": "Always no",
+      "threshold": null,
+      "accuracy": 0.8829516539440203,
+      "precision_yes": 0.0,
+      "recall_yes": 0.0,
+      "F1_yes": 0.0,
+      "balanced_accuracy": 0.5,
+      "ROC_AUC": 0.5,
+      "average_precision": 0.11704834605597965,
+      "TN": 7981,
+      "FP": 0,
+      "FN": 1058,
+      "TP": 0
+    },
+    {
+      "model": "Decision tree default",
+      "threshold": 0.5,
+      "accuracy": 0.8934616661135081,
+      "precision_yes": 0.6862745098039216,
+      "recall_yes": 0.16540642722117202,
+      "F1_yes": 0.26656511805026656,
+      "balanced_accuracy": 0.5776913103403191,
+      "ROC_AUC": 0.7579164859641838,
+      "average_precision": 0.3828298749950733,
+      "TN": 7901,
+      "FP": 80,
+      "FN": 883,
+      "TP": 175
+    },
+    {
+      "model": "Decision tree selected",
+      "threshold": 0.25,
+      "accuracy": 0.8695652173913043,
+      "precision_yes": 0.44706911636045493,
+      "recall_yes": 0.4829867674858223,
+      "F1_yes": 0.4643343934575193,
+      "balanced_accuracy": 0.7018993479078027,
+      "ROC_AUC": 0.7579164859641838,
+      "average_precision": 0.3828298749950733,
+      "TN": 7349,
+      "FP": 632,
+      "FN": 547,
+      "TP": 511
+    }
+  ],
+  "root": {
+    "feature": "poutcome_success",
+    "threshold": 0.5,
+    "information_gain_bits": 0.038250844433955815,
+    "depth": 8,
+    "leaves": 68,
+    "nodes": 135,
+    "nodes_for_calculation": [
+      {
+        "node": 0,
+        "samples": 27117,
+        "entropy": 0.5207089723282461,
+        "class_counts": [
+          23944,
+          3173
+        ]
+      },
+      {
+        "node": 1,
+        "samples": 26213,
+        "entropy": 0.46641449033369076,
+        "class_counts": [
+          23613,
+          2600
+        ]
+      },
+      {
+        "node": 112,
+        "samples": 904,
+        "entropy": 0.9476703749916309,
+        "class_counts": [
+          331,
+          573
+        ]
+      }
+    ],
+    "top_nodes": [
+      {
+        "id": 0,
+        "depth": 0,
+        "feature": "poutcome_success",
+        "threshold": 0.5,
+        "samples": 27117,
+        "counts_no_yes": [
+          23944,
+          3173
+        ],
+        "left": 1,
+        "right": 112
+      },
+      {
+        "id": 1,
+        "depth": 1,
+        "feature": "contact_unknown",
+        "threshold": 0.5,
+        "samples": 26213,
+        "counts_no_yes": [
+          23613,
+          2600
+        ],
+        "left": 2,
+        "right": 61
+      },
+      {
+        "id": 112,
+        "depth": 1,
+        "feature": "housing_no",
+        "threshold": 0.5,
+        "samples": 904,
+        "counts_no_yes": [
+          331,
+          573
+        ],
+        "left": 113,
+        "right": 120
+      },
+      {
+        "id": 2,
+        "depth": 2,
+        "feature": "housing_no",
+        "threshold": 0.5,
+        "samples": 18421,
+        "counts_no_yes": [
+          16132,
+          2289
+        ],
+        "left": 3,
+        "right": 18
+      },
+      {
+        "id": 61,
+        "depth": 2,
+        "feature": "marital_married",
+        "threshold": 0.5,
+        "samples": 7792,
+        "counts_no_yes": [
+          7481,
+          311
+        ],
+        "left": 62,
+        "right": 85
+      },
+      {
+        "id": 113,
+        "depth": 2,
+        "feature": "month_may",
+        "threshold": 0.5,
+        "samples": 289,
+        "counts_no_yes": [
+          143,
+          146
+        ],
+        "left": 114,
+        "right": 119
+      },
+      {
+        "id": 120,
+        "depth": 2,
+        "feature": "age_bin_bin_2",
+        "threshold": 0.5,
+        "samples": 615,
+        "counts_no_yes": [
+          188,
+          427
+        ],
+        "left": 121,
+        "right": 134
+      }
+    ]
+  },
+  "encoded_features": 100,
+  "audit": {
+    "raw_rows": 45211,
+    "raw_columns": 17,
+    "raw_missing_cells": 0,
+    "raw_duplicates": 0,
+    "profile_duplicates_removed": 16,
+    "clean_rows": 45195,
+    "text_changes": 0,
+    "unknown_counts": {
+      "job": 288,
+      "education": 1857,
+      "contact": 13020,
+      "poutcome": 36959
+    },
+    "invalid_counts": {
+      "age": 0,
+      "balance": 0,
+      "day": 0,
+      "duration": 0,
+      "campaign": 0,
+      "pdays": 0,
+      "previous": 0
+    },
+    "history_inconsistencies": 0,
+    "conflicting_profiles": 0,
+    "raw_target_counts": {
+      "no": 39922,
+      "yes": 5289
+    },
+    "clean_target_counts": {
+      "no": 39906,
+      "yes": 5289
+    },
+    "input_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1"
+  }
+}

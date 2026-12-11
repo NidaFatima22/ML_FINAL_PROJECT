@@ -1,0 +1,329 @@
+{
+  "model": "Soft-margin SVM",
+  "linear": {
+    "C": 0.1,
+    "class_weight": "balanced",
+    "validation_AP": 0.416464528920129,
+    "threshold": 0.6266992248496077,
+    "validation_F1": 0.45703493862134087,
+    "support": {
+      "support_vectors": 17988,
+      "support_share_of_training": 0.6633477154552495,
+      "free_support_vectors_on_margin": 103,
+      "bounded_support_vectors_alpha_equals_C": 17885,
+      "training_rows_with_slack": 17936,
+      "training_share_with_slack": 0.661430099199764,
+      "mean_slack": 0.5571431979860133,
+      "w_norm": 3.483532061236108,
+      "margin_width_2_over_norm_w": 0.5741299246978405
+    },
+    "test_results": [
+      {
+        "model": "Always no",
+        "threshold": null,
+        "accuracy": 0.8829516539440203,
+        "precision_yes": 0.0,
+        "recall_yes": 0.0,
+        "F1_yes": 0.0,
+        "balanced_accuracy": 0.5,
+        "ROC_AUC": 0.5,
+        "average_precision": 0.11704834605597965,
+        "TN": 7981,
+        "FP": 0,
+        "FN": 1058,
+        "TP": 0
+      },
+      {
+        "model": "Linear SVM default",
+        "threshold": 0.0,
+        "accuracy": 0.792344285872331,
+        "precision_yes": 0.3037853378054624,
+        "recall_yes": 0.5992438563327032,
+        "F1_yes": 0.40317965023847374,
+        "balanced_accuracy": 0.7085932350201294,
+        "ROC_AUC": 0.7737242325759974,
+        "average_precision": 0.386670055317269,
+        "TN": 6528,
+        "FP": 1453,
+        "FN": 424,
+        "TP": 634
+      },
+      {
+        "model": "Linear SVM selected",
+        "threshold": 0.6266992248496077,
+        "accuracy": 0.8667994247151234,
+        "precision_yes": 0.4287109375,
+        "recall_yes": 0.41493383742911155,
+        "F1_yes": 0.4217098943323727,
+        "balanced_accuracy": 0.6708173760507292,
+        "ROC_AUC": 0.7737242325759974,
+        "average_precision": 0.386670055317269,
+        "TN": 7396,
+        "FP": 585,
+        "FN": 619,
+        "TP": 439
+      }
+    ],
+    "top_positive_weights": [
+      {
+        "feature": "poutcome_success",
+        "weight": 1.0509,
+        "training_rows": 904
+      },
+      {
+        "feature": "month_oct",
+        "weight": 0.9948,
+        "training_rows": 456
+      },
+      {
+        "feature": "month_mar",
+        "weight": 0.8607,
+        "training_rows": 294
+      },
+      {
+        "feature": "contact_recency_366+",
+        "weight": 0.8204,
+        "training_rows": 375
+      },
+      {
+        "feature": "month_dec",
+        "weight": 0.6791,
+        "training_rows": 142
+      },
+      {
+        "feature": "day_10",
+        "weight": 0.5956,
+        "training_rows": 308
+      },
+      {
+        "feature": "day_1",
+        "weight": 0.5681,
+        "training_rows": 193
+      },
+      {
+        "feature": "month_sep",
+        "weight": 0.4973,
+        "training_rows": 325
+      },
+      {
+        "feature": "job_retired",
+        "weight": 0.4886,
+        "training_rows": 1331
+      },
+      {
+        "feature": "contact_recency_31-90",
+        "weight": 0.4197,
+        "training_rows": 308
+      }
+    ],
+    "top_negative_weights": [
+      {
+        "feature": "month_aug",
+        "weight": -0.784,
+        "training_rows": 3719
+      },
+      {
+        "feature": "month_jan",
+        "weight": -0.7351,
+        "training_rows": 866
+      },
+      {
+        "feature": "poutcome_failure",
+        "weight": -0.65,
+        "training_rows": 2926
+      },
+      {
+        "feature": "month_jul",
+        "weight": -0.6453,
+        "training_rows": 4162
+      },
+      {
+        "feature": "contact_unknown",
+        "weight": -0.6118,
+        "training_rows": 7799
+      },
+      {
+        "feature": "month_nov",
+        "weight": -0.6078,
+        "training_rows": 2345
+      },
+      {
+        "feature": "day_20",
+        "weight": -0.5344,
+        "training_rows": 1624
+      },
+      {
+        "feature": "day_29",
+        "weight": -0.4762,
+        "training_rows": 1052
+      },
+      {
+        "feature": "contact_recency_0-30",
+        "weight": -0.4531,
+        "training_rows": 115
+      },
+      {
+        "feature": "month_may",
+        "weight": -0.4161,
+        "training_rows": 8251
+      }
+    ]
+  },
+  "rbf": {
+    "C": 1.0,
+    "gamma": 0.02,
+    "class_weight": "balanced",
+    "validation_AP": 0.4309653533490241,
+    "threshold": 0.36711171006736665,
+    "validation_F1": 0.4691151919866444,
+    "support": {
+      "support_vectors": 17796,
+      "support_share_of_training": 0.6562672862042261,
+      "free_support_vectors_on_margin": 471,
+      "bounded_support_vectors_alpha_equals_C": 17325,
+      "training_rows_with_slack": 17569,
+      "training_share_with_slack": 0.6478961537043183,
+      "mean_slack": 0.4723550639083135
+    },
+    "test_results": [
+      {
+        "model": "Always no",
+        "threshold": null,
+        "accuracy": 0.8829516539440203,
+        "precision_yes": 0.0,
+        "recall_yes": 0.0,
+        "F1_yes": 0.0,
+        "balanced_accuracy": 0.5,
+        "ROC_AUC": 0.5,
+        "average_precision": 0.11704834605597965,
+        "TN": 7981,
+        "FP": 0,
+        "FN": 1058,
+        "TP": 0
+      },
+      {
+        "model": "RBF SVM default",
+        "threshold": 0.0,
+        "accuracy": 0.819559685805952,
+        "precision_yes": 0.3445469343461747,
+        "recall_yes": 0.6001890359168242,
+        "F1_yes": 0.43778007583591866,
+        "balanced_accuracy": 0.7244147785773821,
+        "ROC_AUC": 0.7917107122800393,
+        "average_precision": 0.4025259051112028,
+        "TN": 6773,
+        "FP": 1208,
+        "FN": 423,
+        "TP": 635
+      },
+      {
+        "model": "RBF SVM selected",
+        "threshold": 0.36711171006736665,
+        "accuracy": 0.8581701515654386,
+        "precision_yes": 0.4134466769706337,
+        "recall_yes": 0.505671077504726,
+        "F1_yes": 0.4549319727891156,
+        "balanced_accuracy": 0.705285106475706,
+        "ROC_AUC": 0.7917107122800393,
+        "average_precision": 0.4025259051112028,
+        "TN": 7222,
+        "FP": 759,
+        "FN": 523,
+        "TP": 535
+      }
+    ]
+  },
+  "encoded_features": 100,
+  "example": {
+    "source_csv_line": 20275,
+    "actual": 0,
+    "prepared_features": {
+      "job": "management",
+      "marital": "divorced",
+      "education": "tertiary",
+      "default": "no",
+      "housing": "no",
+      "loan": "no",
+      "contact": "cellular",
+      "month": "aug",
+      "poutcome": "unknown",
+      "day": "11",
+      "age_bin": "bin_0",
+      "balance_bin": "bin_2",
+      "campaign_group": "2-3",
+      "previous_group": "0",
+      "contact_recency": "never"
+    },
+    "linear": {
+      "bias_b": 0.3739230954564837,
+      "active_indicator_weights": {
+        "job_management": -0.09486,
+        "marital_divorced": 0.067638,
+        "education_tertiary": 0.127198,
+        "default_no": 0.018863,
+        "housing_no": 0.212789,
+        "loan_no": 0.11078,
+        "contact_cellular": 0.387008,
+        "month_aug": -0.784033,
+        "poutcome_unknown": -0.003762,
+        "day_11": -0.199863,
+        "age_bin_bin_0": 0.21817,
+        "balance_bin_bin_2": -0.027895,
+        "campaign_group_2-3": 0.140985,
+        "previous_group_0": -0.317819,
+        "contact_recency_never": -0.317819
+      },
+      "decision_value": -0.08869837468646985,
+      "threshold": 0.6266992248496077,
+      "prediction": 0
+    },
+    "rbf": {
+      "intercept_b": 0.15022719168388304,
+      "support_vector_terms": 17796,
+      "decision_value": -0.14691257085399828,
+      "threshold": 0.36711171006736665,
+      "prediction": 0
+    }
+  },
+  "audit": {
+    "raw_rows": 45211,
+    "raw_columns": 17,
+    "raw_missing_cells": 0,
+    "raw_duplicates": 0,
+    "profile_duplicates_removed": 16,
+    "clean_rows": 45195,
+    "text_changes": 0,
+    "unknown_counts": {
+      "job": 288,
+      "education": 1857,
+      "contact": 13020,
+      "poutcome": 36959
+    },
+    "invalid_counts": {
+      "age": 0,
+      "balance": 0,
+      "day": 0,
+      "duration": 0,
+      "campaign": 0,
+      "pdays": 0,
+      "previous": 0
+    },
+    "history_inconsistencies": 0,
+    "conflicting_profiles": 0,
+    "raw_target_counts": {
+      "no": 39922,
+      "yes": 5289
+    },
+    "clean_target_counts": {
+      "no": 39906,
+      "yes": 5289
+    },
+    "input_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1"
+  }
+}

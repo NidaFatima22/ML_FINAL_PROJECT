@@ -1,0 +1,41 @@
+{
+  "eda": {
+    "rows": 45211,
+    "yes_rate": 0.11698480458295547,
+    "yes_rate_by_duration_quintile": [
+      0.72,
+      3.72,
+      7.93,
+      13.06,
+      33.17
+    ]
+  },
+  "id3": {
+    "selected": {
+      "max_depth": 5.0,
+      "min_samples_split": 500.0,
+      "nodes": 347.0,
+      "leaves": 328.0,
+      "validation_AP": 0.4108897368188217
+    },
+    "threshold": 0.26,
+    "validation_F1": 0.4643564356435644,
+    "nodes": {
+      "nodes": 347,
+      "leaves": 328,
+      "max_depth": 5
+    },
+    "root": "poutcome",
+    "root_gain_bits": 0.039830524210904994,
+    "root_entropy_bits": 0.5207089723282461,
+    "unseen_branch_fallback_test_rows": 11
+  },
+  "thresholds": {
+    "ID3": 0.26,
+    "Naive Bayes": 0.41,
+    "Decision tree": 0.25,
+    "Linear SVM": 0.6266992248496077,
+    "RBF SVM": 0.3671117100673666
+  },
+  "test_rows": 9039
+}

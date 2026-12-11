@@ -1,0 +1,24 @@
+{
+  "criterion": "Highest validation positive-class F1; ties prefer fewer nodes, then smaller depth.",
+  "threshold_rule": "Majority class: predict yes only if training-node p_yes > 0.5; ties predict no.",
+  "selection_uses_test": false,
+  "training_rows": 31671,
+  "validation_rows": 7062,
+  "selected_candidate": {
+    "candidate": 7,
+    "max_depth_setting": 7,
+    "min_samples_split": 2,
+    "nodes": 5104,
+    "leaves": 3546,
+    "max_depth": 7,
+    "validation_accuracy": 0.8776550552251486,
+    "validation_balanced_accuracy": 0.5089347109672856,
+    "validation_precision_yes": 0.2336448598130841,
+    "validation_recall_yes": 0.030978934324659233,
+    "validation_f1_yes": 0.05470459518599562,
+    "validation_roc_auc": 0.5707581642245064,
+    "validation_average_precision": 0.1475777086592449
+  },
+  "refit_on_validation": false,
+  "class_weighting_or_resampling": "none"
+}

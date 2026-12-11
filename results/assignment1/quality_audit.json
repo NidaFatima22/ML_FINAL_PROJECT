@@ -1,0 +1,105 @@
+{
+  "source_file": "bank_full.csv",
+  "source_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+  "delimiter": ";",
+  "raw_shape": [
+    45211,
+    17
+  ],
+  "raw_null_cells": 0,
+  "raw_exact_duplicate_rows": 0,
+  "raw_unknown_counts": {
+    "job": 288,
+    "education": 1857,
+    "contact": 13020,
+    "poutcome": 36959
+  },
+  "invalid_domain_counts": {
+    "age_outside_18_to_120": 0,
+    "day_outside_1_to_31": 0,
+    "negative_duration": 0,
+    "campaign_below_1": 0,
+    "pdays_below_minus_1": 0,
+    "negative_previous": 0,
+    "nonfinite_numeric": 0
+  },
+  "missing_target_rows_removed": 0,
+  "normalized_text_cells": 0,
+  "normalized_duplicate_rows_removed": 0,
+  "history_conflicts": 0,
+  "no_previous_campaign_rows": 36954,
+  "unknown_outcome_despite_previous_contact": 5,
+  "clean_shape": [
+    45211,
+    17
+  ],
+  "numeric_ranges": {
+    "age": {
+      "min": 18.0,
+      "max": 95.0
+    },
+    "balance": {
+      "min": -8019.0,
+      "max": 102127.0
+    },
+    "day": {
+      "min": 1.0,
+      "max": 31.0
+    },
+    "duration": {
+      "min": 0.0,
+      "max": 4918.0
+    },
+    "campaign": {
+      "min": 1.0,
+      "max": 63.0
+    },
+    "pdays": {
+      "min": -1.0,
+      "max": 871.0
+    },
+    "previous": {
+      "min": 0.0,
+      "max": 275.0
+    }
+  },
+  "target_counts": {
+    "no": 39922,
+    "yes": 5289
+  },
+  "post_preprocessing_missing_cells": 0,
+  "prepared_predictor_count": 10,
+  "prepared_category_counts": {
+    "age_band": 5,
+    "job": 12,
+    "marital": 3,
+    "education": 4,
+    "default": 2,
+    "balance_band": 6,
+    "loan_profile": 4,
+    "previous_contacts_band": 4,
+    "previous_recency_band": 5,
+    "previous_outcome": 5
+  },
+  "outlier_policy": "Retain domain-valid rows. Quantile/open-ended categories absorb extreme magnitudes; no clipping or deletion.",
+  "outliers_by_training_iqr_fences": {
+    "train": {
+      "age": 27,
+      "balance": 3443,
+      "previous": 109,
+      "pdays": 0
+    },
+    "validation": {
+      "age": 26,
+      "balance": 640,
+      "previous": 153,
+      "pdays": 0
+    },
+    "test": {
+      "age": 284,
+      "balance": 1056,
+      "previous": 191,
+      "pdays": 229
+    }
+  }
+}
