@@ -380,6 +380,128 @@ def differences_table():
     })
 
 
+# Three real-looking profiles, one per shape of customer, so a first-time
+# visitor can see the whole flow without typing fifteen fields.
+EXAMPLE_CUSTOMERS = {
+    "Promising": [34, "student", "single", "tertiary", "no", 2400, "no", "no",
+                  "cellular", 15, "mar", 1, 95, 2, "success"],
+    "Unpromising": [52, "blue-collar", "married", "primary", "no", 120, "yes",
+                    "yes", "unknown", 19, "may", 6, -1, 0, "unknown"],
+    "Retired saver": [68, "retired", "divorced", "secondary", "no", 5300, "no",
+                      "no", "telephone", 4, "oct", 1, 180, 3, "failure"],
+}
+EXAMPLES_ORDER = [
+    ("Promising", "Young, said yes last time, called in March"),
+    ("Unpromising", "Six calls already, never contacted before"),
+    ("Retired saver", "Large balance, last campaign failed"),
+]
+
+
+# ------------------------------------------------------- the guided flow
+STEPS = ["The customer", "The call", "The model", "The answer"]
+
+
+def stepper(active):
+    """The progress bar across the top of the Predict tab."""
+    items = []
+    for number, name in enumerate(STEPS, 1):
+        state = "done" if number < active else (
+            "active" if number == active else "todo")
+        mark = "&#10003;" if number < active else str(number)
+        items.append(f'<li class="{state}"><span class="n">{mark}</span>'
+                     f'<span class="t">{escape(name)}</span></li>')
+    return f'<ol class="stepper">{"".join(items)}</ol>'
+
+
+def goto(step):
+    """Show one step and hide the rest. The examples belong to step 1."""
+    return (stepper(step),
+            gr.update(visible=step == 1), gr.update(visible=step == 2),
+            gr.update(visible=step == 3), gr.update(visible=step == 4),
+            gr.update(visible=step == 1))
+
+
+def model_detail(name):
+    """A short, factual card about the model the user has highlighted."""
+    row = A_ROWS[f"{_key(name)} selected"]
+    found, missed = int(row["TP"]), int(row["FN"])
+    readable = "Yes — it shows its reasoning" if name != "RBF SVM" else \
+               "No — the kernel cannot be broken down"
+    return f"""
+    <div class="card model-detail">
+      <p class="card-title">{escape(name)}</p>
+      <p class="card-note">{escape(MODEL_BLURB.get(name, ""))}</p>
+      <div class="mini">
+        <div><span class="k">F1 for subscribers</span>
+             <span class="v">{row['F1_yes']:.4f}</span></div>
+        <div><span class="k">Ranking (ROC AUC)</span>
+             <span class="v">{row['ROC_AUC']:.4f}</span></div>
+        <div><span class="k">Subscribers found</span>
+             <span class="v">{found} of {found + missed}</span></div>
+        <div><span class="k">Can explain itself</span>
+             <span class="v">{escape(readable)}</span></div>
+      </div>
+    </div>"""
+
+
+# ------------------------------------------------------ comparison chart
+# Drawn here from the recorded metrics rather than shipped as an image, so the
+# reader can switch measure without leaving the page. One measure is plotted at
+# a time: a single series, so no legend is needed — the title says what it is.
+CHART_METRICS = {
+    "F1 (subscribers)": ("F1_yes",
+                         "F1 for the subscriber class"),
+    "ROC AUC":          ("ROC_AUC",
+                         "Ranking ability, measured by ROC AUC"),
+    "Average precision": ("average_precision",
+                          "Average precision for the subscriber class"),
+    "Precision":        ("precision_yes",
+                         "Precision: of those called, how many subscribed"),
+    "Recall":           ("recall_yes",
+                         "Recall: of all subscribers, how many were found"),
+}
+
+
+def comparison_chart(choice):
+    """A horizontal bar chart of all five models plus the two baselines."""
+    column, title = CHART_METRICS[choice]
+    rows = [(n, float(A_ROWS[f"{_key(n)} selected"][column]), False)
+            for n in MODEL_NAMES]
+    rows += [(b, float(A_ROWS[b][column]), True) for b in
+             ("Always yes", "Always no")]
+    rows.sort(key=lambda item: (item[2], -item[1]))
+
+    # ROC AUC has a meaningful midpoint: 0.50 is a coin flip. Mark it.
+    chance = ('<span class="chance"></span>' if column == "ROC_AUC" else "")
+    bars = []
+    for name, value, is_baseline in rows:
+        pct = min(max(value, 0.0), 1.0) * 100
+        # The value rides the tip of its bar. Past ~82% there is no room to the
+        # right, so it sits inside the bar end instead, where it still fits
+        # comfortably in white.
+        inside = pct >= 82
+        bars.append(
+            f'<div class="bar-row{" base" if is_baseline else ""}">'
+            f'<span class="bar-label">{escape(name)}</span>'
+            f'<div class="bar-track">'
+            f'<div class="bar-fill" style="width:{pct:.2f}%"></div>{chance}'
+            f'<span class="bar-value{" inside" if inside else ""}" '
+            f'style="left:{pct:.2f}%">{value:.4f}</span>'
+            f'</div></div>')
+
+    note = ("Every bar runs from 0 to 1. The two greyed rows are the baselines "
+            "any useful model has to beat.")
+    if column == "ROC_AUC":
+        note += " The hairline marks 0.50 — a coin flip."
+    return (f'<div class="chart">'
+            f'<p class="chart-title">{escape(title)}</p>'
+            f'<p class="chart-sub">Five models and two baselines, scored on the '
+            f'same {TEST_ROWS:,} held-out customers, each at the threshold '
+            f'frozen on its own validation data.</p>'
+            f'<div class="bars">{"".join(bars)}</div>'
+            f'<p class="chart-note">{note}</p></div>')
+
+
 def asset(name):
     path = ASSETS / name
     return str(path) if path.is_file() else None
@@ -418,6 +540,17 @@ b_aucs = [B_ROWS[f"{_key(n)} selected"]["ROC_AUC"] for n in MODEL_NAMES]
 real_differences = sum(1 for d in METRICS["paired_differences"]
                        if d["excludes_zero"])
 
+# One sentence of substance for a reader who has just arrived, computed from
+# the recorded metrics rather than written by hand.
+_gain = threshold_table().iloc[0]
+FINDING = (
+    f"the {escape(best_auc)} ranks customers best "
+    f"(ROC AUC {A_ROWS[f'{_key(best_auc)} selected']['ROC_AUC']:.4f}), but "
+    f"<i>where you set the decision threshold</i> matters more than which "
+    f"algorithm you pick — tuning it lifts the {escape(str(_gain['model']))}'s "
+    f"F1 by {_gain['improvement']:+.4f}, far more than the gap between any two "
+    f"models.")
+
 HERO = f"""
 <div id="hero">
   <p class="eyebrow">Machine Learning &middot; Final Project</p>
@@ -431,6 +564,7 @@ HERO = f"""
     strongest signal in the raw data and is deliberately thrown away, because
     nobody knows it until the call is already over.
   </p>
+  <p class="finding"><b>What it found:</b> {FINDING}</p>
   <div class="stats">
     <div class="stat"><div class="v">{AUDIT['raw_rows']:,}</div>
       <div class="k">calls in the dataset</div></div>
@@ -573,104 +707,139 @@ with gr.Blocks(title="Bank Term Deposit Predictor", fill_width=False) as demo:
     with gr.Tabs():
         # ------------------------------------------------------- predict tab
         with gr.Tab("Predict"):
-            with gr.Row(equal_height=False):
-                with gr.Column(scale=3):
-                    with gr.Group(elem_classes="card"):
-                        card_header("Customer profile",
-                                    "Who the bank would be calling.")
-                        with gr.Row():
-                            age = gr.Slider(18, 95, value=41, step=1, label="Age")
-                            balance = gr.Number(value=1500,
-                                                label="Yearly balance (€)")
-                        with gr.Row():
-                            job = gr.Dropdown(RAW_VOCAB["job"],
-                                              value="management", label="Job")
-                            marital = gr.Dropdown(RAW_VOCAB["marital"],
-                                                  value="married",
-                                                  label="Marital status")
-                            education = gr.Dropdown(RAW_VOCAB["education"],
-                                                    value="tertiary",
-                                                    label="Education")
-                        with gr.Row():
-                            default = gr.Dropdown(RAW_VOCAB["default"],
-                                                  value="no",
-                                                  label="Credit in default?")
-                            housing = gr.Dropdown(RAW_VOCAB["housing"],
-                                                  value="no",
-                                                  label="Housing loan?")
-                            loan = gr.Dropdown(RAW_VOCAB["loan"], value="no",
-                                               label="Personal loan?")
+            gr.HTML('<h3 class="section">Score one customer, step by step</h3>'
+                    '<p class="section-note">Four short steps: describe the '
+                    'customer, say when you would call, pick a model, read the '
+                    'answer. You can go back and change anything at any '
+                    'point.</p>')
+            step_bar = gr.HTML(stepper(1))
 
-                    with gr.Group(elem_classes="card"):
-                        card_header("Contact plan and campaign history",
-                                    "When the call would happen, and what "
-                                    "happened last time.")
-                        with gr.Row():
-                            contact = gr.Dropdown(RAW_VOCAB["contact"],
-                                                  value="cellular",
-                                                  label="Contact channel")
-                            month = gr.Dropdown(MONTHS, value="mar",
-                                                label="Month of contact")
-                            day = gr.Slider(1, 31, value=15, step=1,
-                                            label="Day of month")
-                        with gr.Row():
-                            campaign = gr.Slider(1, 20, value=1, step=1,
-                                                 label="Contacts in this campaign")
-                            previous = gr.Slider(0, 15, value=1, step=1,
-                                                 label="Contacts in earlier campaigns")
-                        with gr.Row():
-                            pdays = gr.Number(
-                                value=120,
-                                label="Days since last contact (−1 = never)")
-                            poutcome = gr.Dropdown(
-                                RAW_VOCAB["poutcome"], value="success",
-                                label="Previous campaign outcome")
+            # ---------------------------------------------- step 1: customer
+            with gr.Column(visible=True) as step1:
+                with gr.Group(elem_classes="card"):
+                    card_header("Step 1 of 4 — Who is the customer?",
+                                "All of this is already on the bank's file "
+                                "before anyone picks up the phone.")
+                    with gr.Row():
+                        age = gr.Slider(18, 95, value=41, step=1, label="Age")
+                        balance = gr.Number(value=1500,
+                                            label="Yearly balance (€)")
+                    with gr.Row():
+                        job = gr.Dropdown(RAW_VOCAB["job"], value="management",
+                                          label="Job")
+                        marital = gr.Dropdown(RAW_VOCAB["marital"],
+                                              value="married",
+                                              label="Marital status")
+                        education = gr.Dropdown(RAW_VOCAB["education"],
+                                                value="tertiary",
+                                                label="Education")
+                    with gr.Row():
+                        default = gr.Dropdown(RAW_VOCAB["default"], value="no",
+                                              label="Credit in default?")
+                        housing = gr.Dropdown(RAW_VOCAB["housing"], value="no",
+                                              label="Housing loan?")
+                        loan = gr.Dropdown(RAW_VOCAB["loan"], value="no",
+                                           label="Personal loan?")
+                with gr.Row(elem_classes="nav nav-end"):
+                    next1 = gr.Button("Next: the call →", variant="primary")
 
-                with gr.Column(scale=2):
-                    with gr.Group(elem_classes="card"):
-                        card_header("Model",
-                                    "Which of the five scores this customer.")
-                        model_name = gr.Dropdown(MODEL_NAMES,
-                                                 value=DEFAULT_MODEL,
-                                                 show_label=False,
-                                                 container=False)
-                        gr.HTML('<div style="height:12px"></div>')
-                        button = gr.Button("Predict", variant="primary",
-                                           size="lg")
-                    verdict = gr.HTML()
+            # ------------------------------------------------- step 2: call
+            with gr.Column(visible=False) as step2:
+                with gr.Group(elem_classes="card"):
+                    card_header("Step 2 of 4 — When would you call, and what "
+                                "happened last time?",
+                                "Timing and campaign history matter more than "
+                                "anything else in this dataset.")
+                    with gr.Row():
+                        contact = gr.Dropdown(RAW_VOCAB["contact"],
+                                              value="cellular",
+                                              label="Contact channel")
+                        month = gr.Dropdown(MONTHS, value="mar",
+                                            label="Month of contact")
+                        day = gr.Slider(1, 31, value=15, step=1,
+                                        label="Day of month")
+                    with gr.Row():
+                        campaign = gr.Slider(1, 20, value=1, step=1,
+                                             label="Calls in this campaign")
+                        previous = gr.Slider(0, 15, value=1, step=1,
+                                             label="Calls in earlier campaigns")
+                    with gr.Row():
+                        pdays = gr.Number(
+                            value=120,
+                            label="Days since last contact (−1 = never)")
+                        poutcome = gr.Dropdown(RAW_VOCAB["poutcome"],
+                                               value="success",
+                                               label="How the last campaign ended")
+                with gr.Row(elem_classes="nav"):
+                    back2 = gr.Button("← Back")
+                    next2 = gr.Button("Next: choose a model →", variant="primary")
 
-            with gr.Row(equal_height=False):
-                with gr.Column(scale=3):
-                    with gr.Group(elem_classes="card"):
-                        card_header("Why this score",
-                                    "Each model explains itself differently.")
-                        reasoning = gr.Markdown()
-                with gr.Column(scale=2):
-                    with gr.Group(elem_classes="card"):
-                        card_header("What the model sees",
-                                    "Your inputs after the project's feature "
-                                    "engineering.")
-                        prepared = gr.DataFrame(show_label=False, wrap=True)
+            # ------------------------------------------------ step 3: model
+            with gr.Column(visible=False) as step3:
+                with gr.Group(elem_classes="card"):
+                    card_header("Step 3 of 4 — Which model should answer?",
+                                "All five were trained on the same customers "
+                                "and tested on the same held-out ones, so it "
+                                "is a fair choice.")
+                    model_name = gr.Radio(MODEL_NAMES, value=DEFAULT_MODEL,
+                                          show_label=False, container=False,
+                                          elem_id="model-pick")
+                detail = gr.HTML(model_detail(DEFAULT_MODEL))
+                with gr.Row(elem_classes="nav"):
+                    back3 = gr.Button("← Back")
+                    run = gr.Button("Get the answer →", variant="primary",
+                                    size="lg")
 
-            inputs = [model_name, age, job, marital, education, default, balance,
-                      housing, loan, contact, day, month, campaign, pdays,
-                      previous, poutcome]
+            # ----------------------------------------------- step 4: answer
+            with gr.Column(visible=False) as step4:
+                verdict = gr.HTML()
+                with gr.Group(elem_classes="card"):
+                    card_header("Why this score",
+                                "Each model explains itself differently.")
+                    reasoning = gr.Markdown()
+                with gr.Accordion("What the model actually sees — your answers "
+                                  "after the project's feature engineering",
+                                  open=False):
+                    prepared = gr.DataFrame(show_label=False, wrap=True)
+                with gr.Row(elem_classes="nav"):
+                    again_model = gr.Button("← Try a different model")
+                    again_all = gr.Button("← Change the customer")
+
+            # ------------------------------------------------------- wiring
+            profile_inputs = [age, job, marital, education, default, balance,
+                              housing, loan, contact, day, month, campaign,
+                              pdays, previous, poutcome]
+            inputs = [model_name] + profile_inputs
             outputs = [verdict, prepared, reasoning]
-            button.click(predict, inputs=inputs, outputs=outputs)
-            demo.load(predict, inputs=inputs, outputs=outputs)
 
-            gr.Examples(
-                examples=[
-                    [DEFAULT_MODEL, 34, "student", "single", "tertiary", "no",
-                     2400, "no", "no", "cellular", 15, "mar", 1, 95, 2, "success"],
-                    [DEFAULT_MODEL, 52, "blue-collar", "married", "primary", "no",
-                     120, "yes", "yes", "unknown", 19, "may", 6, -1, 0, "unknown"],
-                    [DEFAULT_MODEL, 68, "retired", "divorced", "secondary", "no",
-                     5300, "no", "no", "telephone", 4, "oct", 1, 180, 3, "failure"],
-                ],
-                inputs=inputs, outputs=outputs, fn=predict, cache_examples=False,
-                label="Try a promising customer, an unpromising one, and a retiree",
-            )
+            # Shown on step 1 only; each button fills every field at once.
+            with gr.Column(visible=True) as examples_box:
+                with gr.Group(elem_classes="card examples"):
+                    card_header("Short of time? Start from a real profile",
+                                "Each one fills all of steps 1 and 2 in a "
+                                "single click.")
+                    with gr.Row():
+                        for title, blurb in EXAMPLES_ORDER:
+                            with gr.Column(min_width=180):
+                                b = gr.Button(title,
+                                              elem_classes="example-btn")
+                                gr.HTML(f'<p class="example-note">'
+                                        f'{escape(blurb)}</p>')
+                                b.click(lambda t=title: EXAMPLE_CUSTOMERS[t],
+                                        outputs=profile_inputs)
+
+            nav_out = [step_bar, step1, step2, step3, step4, examples_box]
+
+            next1.click(lambda: goto(2), outputs=nav_out)
+            back2.click(lambda: goto(1), outputs=nav_out)
+            next2.click(lambda: goto(3), outputs=nav_out)
+            back3.click(lambda: goto(2), outputs=nav_out)
+            again_model.click(lambda: goto(3), outputs=nav_out)
+            again_all.click(lambda: goto(1), outputs=nav_out)
+            model_name.change(model_detail, inputs=model_name, outputs=detail)
+            (run.click(predict, inputs=inputs, outputs=outputs)
+                .then(lambda: goto(4), outputs=nav_out))
+            demo.load(predict, inputs=inputs, outputs=outputs)
 
         # ---------------------------------------------------- comparison tab
         with gr.Tab("Model comparison"):
@@ -680,8 +849,21 @@ with gr.Blocks(title="Bank Term Deposit Predictor", fill_width=False) as demo:
                     f"<code>Always yes</code> are the baselines any useful model "
                     f"has to beat.")
             gr.HTML(COMPARISON_TILES)
-            gr.DataFrame(value=lambda: scenario_table(SCENARIO_A), wrap=True)
+            with gr.Group(elem_classes="card"):
+                card_header("Compare them on any measure",
+                            "Switch the measure; the ranking changes with it, "
+                            "which is the whole point.")
+                metric_pick = gr.Radio(list(CHART_METRICS), value="F1 (subscribers)",
+                                       show_label=False, container=False,
+                                       elem_id="metric-pick")
+                chart = gr.HTML(comparison_chart("F1 (subscribers)"))
+                metric_pick.change(comparison_chart, inputs=metric_pick,
+                                   outputs=chart)
             gr.HTML(ACCURACY_CALLOUT)
+
+            section("Every number, side by side",
+                    "The same results as a table, for reading exact values.")
+            gr.DataFrame(value=lambda: scenario_table(SCENARIO_A), wrap=True)
 
             section("Does the gap between two models mean anything?",
                     f"With only {int(A_ROWS['Always yes']['TP']):,} subscribers in "

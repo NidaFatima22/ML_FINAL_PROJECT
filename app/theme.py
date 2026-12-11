@@ -403,7 +403,6 @@ p.section-note code { font-size: 12.4px; }
 /* ========================================================================
    7. Result card: badge, score, meter
    ======================================================================== */
-#result { position: sticky; top: 16px; }
 #result .card { padding: 24px 22px 20px !important; }
 
 .badge {
@@ -463,6 +462,194 @@ p.score-label {
 .readout + .readout { margin-top: 10px; }
 .readout b { color: var(--ink); font-weight: 650; }
 .readout .mono { font-family: var(--font-mono); font-size: 12.4px; color: var(--ink); }
+
+/* ========================================================================
+   7b. The guided flow: progress bar, model chooser, step navigation
+   ======================================================================== */
+.stepper {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 0; list-style: none;
+  margin: 2px 0 24px; padding: 0;
+}
+.stepper li { display: flex; align-items: center; gap: 9px; }
+.stepper li .n {
+  width: 25px; height: 25px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11.5px; font-weight: 650;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  color: var(--ink-faint);
+}
+.stepper li .t {
+  font-size: 12.5px; font-weight: 600; letter-spacing: .01em;
+  color: var(--ink-faint); white-space: nowrap;
+}
+.stepper li.active .n {
+  background: var(--accent); border-color: var(--accent); color: #ffffff;
+}
+.stepper li.active .t { color: var(--ink); }
+.stepper li.done .n {
+  background: var(--good-soft); border-color: var(--good-line);
+  color: var(--good-ink);
+}
+.stepper li.done .t { color: var(--ink-soft); }
+.stepper li::after {
+  content: ""; width: 34px; height: 1px;
+  background: var(--line-strong); margin: 0 12px;
+}
+.stepper li:last-child::after { display: none; }
+
+/* Step navigation: Back on the left, the forward action on the right. */
+.nav { margin: 4px 0 8px !important; justify-content: space-between !important; }
+.nav.nav-end { justify-content: flex-end !important; }
+.nav button { flex: 0 0 auto !important; min-width: 150px; }
+
+/* The model chooser, as pickable cards rather than a dropdown. */
+#model-pick .wrap {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)) !important;
+  gap: 10px !important;
+}
+#model-pick label {
+  display: flex !important; align-items: center; gap: 9px;
+  margin: 0 !important; padding: 13px 14px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  font-size: 13.5px !important; font-weight: 550 !important;
+  color: var(--ink) !important;
+  cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+#model-pick label:hover { border-color: var(--line-strong) !important; }
+#model-pick label.selected,
+#model-pick label:has(input:checked) {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.model-detail { margin-top: 14px; }
+.model-detail .mini {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 12px; margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.model-detail .mini > div { display: flex; flex-direction: column; gap: 4px; }
+.model-detail .mini .k {
+  font-size: 10.5px; font-weight: 650; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.model-detail .mini .v {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The measure switcher above the chart: a compact segmented control. */
+#metric-pick .wrap {
+  display: flex !important; flex-wrap: wrap; gap: 0 !important;
+  border: 1px solid var(--line-strong); border-radius: 9px;
+  padding: 3px !important; background: var(--surface-2);
+  width: fit-content; margin-bottom: 18px;
+}
+#metric-pick label {
+  margin: 0 !important; padding: 7px 14px !important;
+  border: 0 !important; border-radius: 6px !important;
+  background: transparent !important;
+  font-size: 12.5px !important; font-weight: 600 !important;
+  color: var(--ink-faint) !important; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+#metric-pick label input { display: none !important; }
+#metric-pick label:hover { color: var(--ink) !important; }
+#metric-pick label.selected,
+#metric-pick label:has(input:checked) {
+  background: var(--surface) !important; color: var(--ink) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ------------------------------------------------------------------------
+   The comparison chart. One measure at a time, so one hue and no legend;
+   the title says what is plotted. Bars are capped well under 24px, rounded
+   at the data end and square at the baseline, with the value at the tip.
+   ------------------------------------------------------------------------ */
+.chart { margin: 0; }
+.chart-title {
+  margin: 0 0 4px; font-size: 14.5px; font-weight: 650; color: var(--ink);
+}
+.chart-sub {
+  margin: 0 0 18px; font-size: 12.6px; line-height: 1.55;
+  color: var(--ink-faint); max-width: 76ch;
+}
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.bar-row { display: grid; grid-template-columns: 148px minmax(0, 1fr);
+           align-items: center; gap: 14px; }
+.bar-label {
+  font-size: 12.8px; font-weight: 600; color: var(--ink);
+  text-align: right; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-track {
+  position: relative; height: 18px;
+  border-left: 1px solid var(--line-strong);   /* the baseline, hairline */
+}
+.bar-fill {
+  height: 100%; background: var(--accent);
+  border-radius: 0 4px 4px 0;                  /* square at the baseline */
+  transition: width .4s ease;
+}
+.bar-value {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  margin-left: 9px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 650; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition: left .4s ease;
+}
+.bar-value.inside {
+  transform: translate(-100%, -50%); margin-left: -9px; color: #ffffff;
+}
+.bar-row.base .bar-fill { background: var(--line-strong); }
+.bar-row.base .bar-label { color: var(--ink-faint); }
+.bar-row.base .bar-value { color: var(--ink-faint); }
+.bar-row.base .bar-value.inside { color: var(--ink); }
+.chance {
+  position: absolute; left: 50%; top: -3px; bottom: -3px;
+  width: 1px; background: var(--ink-faint);    /* solid hairline, not dashed */
+}
+.chart-note {
+  margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 12.2px; line-height: 1.55; color: var(--ink-faint);
+}
+
+/* The three one-click example profiles on step 1. */
+button.example-btn {
+  text-align: left !important;
+  padding: 12px 15px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  font-size: 13.2px !important; font-weight: 650 !important;
+  color: var(--ink) !important;
+  line-height: 1.45 !important;
+  transition: border-color .15s ease, background .15s ease;
+}
+button.example-btn:hover {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+p.example-note {
+  margin: 7px 2px 0 !important;
+  font-size: 12.2px !important; line-height: 1.45;
+  color: var(--ink-faint) !important;
+}
+
+/* The headline finding in the hero. */
+#hero .finding {
+  margin: 20px auto 0; max-width: 72ch; padding: 13px 18px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  font-size: 13.6px; line-height: 1.6; color: var(--ink-soft);
+}
+#hero .finding b { color: var(--ink); font-weight: 650; }
+#hero .finding i { color: var(--ink); font-style: italic; }
 
 /* ========================================================================
    8. Stat tiles and callouts
@@ -573,6 +760,9 @@ p.figure-cap {
   .stats { grid-template-columns: repeat(2, 1fr); gap: 20px 0; max-width: none; }
   .stat:nth-child(3) { border-left: 0; }
   .score { font-size: 42px; }
+  .bar-row { grid-template-columns: 92px minmax(0, 1fr); gap: 9px; }
+  .bar-label { font-size: 11.6px; }
+  .stepper li::after { width: 14px; margin: 0 6px; }
 }
 """
 
